@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#120a24" />
+<title>CryptoFinca · La 31</title>
+<style>
+  :root{
+    --bg:#090711; --bg-2:#0f0b1d; --panel:#151028; --panel-2:#0c0918; --panel-3:#1e1738;
+    --sb-purple:#3b1678; --sb-purple-2:#5b21b6; --sb-accent:#a855f7; --sb-accent-2:#9333ea;
+    --border:#281e47; --border-2:#3b2c66;
+    --text:#f3efff; --muted:#9c8ec2; --muted-2:#6c5e91;
+    --gold:#f5b727; --gold-2:#d99b16; --purple-bright:#c084fc; --green:#22c55e;
+    --red:#ef4444; --blue:#38bdf8; --warn:#f59e0b;
+    --radius:12px; --radius-sm:8px; --radius-lg:16px;
+    --shadow:0 10px 30px rgba(0,0,0,.55);
+    --safe-top:env(safe-area-inset-top,0px);
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+    --card-w:74px; --card-h:106px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;
+    height:100%;overflow:hidden}
+  body{-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font-family:inherit;font-size:16px}
+  a{color:var(--gold);text-decoration:none}
+  .hidden{display:none !important}
+
+  /* AUTH */
+  #auth-screen{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;
+    padding:20px calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+    background:
+      radial-gradient(900px 420px at 50% -8%,rgba(168,85,247,.2),transparent 62%),
+      radial-gradient(700px 360px at 85% 15%,rgba(245,183,39,.11),transparent 60%),
+      var(--bg)}
+  .auth-card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--border-2);
+    border-radius:var(--radius-lg);padding:24px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .auth-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
+    background:linear-gradient(90deg,var(--sb-accent),var(--gold))}
+  .auth-logo{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:6px}
+  .auth-logo .dot{width:10px;height:10px;border-radius:50%;background:var(--purple-bright);box-shadow:0 0 14px var(--sb-accent)}
+  .auth-logo span{font-weight:900;font-size:15px;letter-spacing:.4px;text-transform:uppercase;color:var(--purple-bright)}
+  .auth-title{text-align:center;font-size:24px;font-weight:900;margin:6px 0 4px;letter-spacing:-.4px}
+  .auth-sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 18px}
+  .tabs{display:flex;gap:4px;margin-bottom:16px;background:var(--panel-2);padding:4px;border-radius:10px;border:1px solid var(--border)}
+  .tab{flex:1;padding:10px;border-radius:7px;color:var(--muted);font-weight:800;font-size:13px;transition:.18s}
+  .tab.active{background:linear-gradient(180deg,var(--sb-purple-2),var(--sb-purple));
+    color:#fff;box-shadow:0 2px 10px rgba(168,85,247,.22)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700}
+  .field input,.field select,.field textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);
+    background:var(--panel-2);color:var(--text);outline:none;transition:.18s}
+  .field input:focus,.field textarea:focus{border-color:var(--sb-accent);background:var(--panel-3)}
+  .pw-wrap{position:relative}
+  .pw-wrap input{padding-right:46px}
+  .pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    width:36px;height:36px;border-radius:8px;display:grid;place-items:center;
+    background:transparent;color:var(--muted);font-size:16px}
+  .pw-toggle:active{background:var(--panel-3)}
+  .btn{width:100%;padding:12px 14px;border-radius:10px;font-weight:900;font-size:13.5px;
+    background:linear-gradient(180deg,var(--gold),var(--gold-2));color:#140f00;
+    transition:.15s;border:1px solid rgba(245,183,39,.45);letter-spacing:.2px;
+    position:relative;overflow:hidden}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.loading{color:transparent !important;pointer-events:none}
+  .btn.loading::after{
+    content:"";position:absolute;top:50%;left:50%;
+    width:16px;height:16px;margin:-8px 0 0 -8px;
+    border:2px solid rgba(0,0,0,.2);border-top-color:rgba(0,0,0,.7);
+    border-radius:50%;animation:btnSpin .7s linear infinite;
+  }
+  .btn.loading.light::after{border-color:rgba(255,255,255,.25);border-top-color:#fff}
+  @keyframes btnSpin{to{transform:rotate(360deg)}}
+  .btn-secondary{background:var(--panel-3);color:var(--text);border:1px solid var(--border-2)}
+  .btn-purple{background:linear-gradient(180deg,#a855f7,#7e22ce);color:#fff;border:1px solid rgba(192,132,252,.45)}
+  .btn-green{background:linear-gradient(180deg,#22c55e,#16a34a);color:#fff;border:1px solid rgba(74,222,128,.45);box-shadow:0 4px 12px rgba(34,197,94,.3)}
+  .btn-green:active{transform:scale(.98);background:linear-gradient(180deg,#16a34a,#15803d)}
+  .btn-gold{background:linear-gradient(180deg,#f5b727,#d99b16);color:#140f00;border:1px solid rgba(245,183,39,.55);box-shadow:0 4px 14px rgba(245,183,39,.3)}
+  .btn-gold:active{transform:scale(.98)}
+  .btn-red{background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;border:1px solid rgba(239,68,68,.5)}
+  .btn-sm{padding:9px 12px;font-size:12px;width:auto;border-radius:8px}
+  .msg{margin-top:8px;font-size:12.5px;text-align:center;min-height:16px;line-height:1.35}
+  .msg.error{color:#fca5a5}
+  .msg.ok{color:#d8b4fe}
+
+  /* APP SHELL */
+  #app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:calc(5px + var(--safe-top)) 10px 5px;
+    background:linear-gradient(90deg,#240d4d 0%,#140d29 55%,#0c0918 100%);
+    border-bottom:2px solid var(--sb-purple-2);
+    flex-shrink:0;min-height:46px}
+  .brand-left{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .brand-badge{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--sb-accent),var(--sb-purple-2));color:#fff;font-weight:900;
+    font-size:13px;flex-shrink:0;box-shadow:0 2px 8px rgba(168,85,247,.32)}
+  .brand-center{flex:1;text-align:center;min-width:0;padding:0 4px}
+  .brand-name{font-weight:900;font-size:12.5px;letter-spacing:.2px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;color:#fff;display:block}
+  .user-info{display:flex;align-items:center;gap:4px;flex-shrink:0}
+  .user-chip{display:flex;align-items:center;gap:4px;background:var(--panel-2);
+    border:1px solid var(--border-2);border-radius:8px;padding:2px 6px}
+  .avatar{width:20px;height:20px;border-radius:5px;
+    background:linear-gradient(135deg,var(--gold),var(--gold-2));display:grid;place-items:center;
+    font-weight:900;color:#140f00;font-size:9px;flex-shrink:0}
+  .user-meta .uname{font-weight:700;font-size:9px;color:var(--muted);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;max-width:52px}
+  .balance-pill{background:rgba(168,85,247,.15);border:1px solid rgba(192,132,252,.3);
+    padding:3px 7px;border-radius:7px;display:flex;align-items:center;gap:3px;flex-shrink:0}
+  .balance-pill span{font-weight:900;font-size:11.5px;color:var(--purple-bright);white-space:nowrap}
+  .balance-pill .sym{font-size:9px;color:var(--gold)}
+  .logout-top-btn,.mute-top-btn{display:inline-flex;align-items:center;justify-content:center;
+    padding:5px 6px;border-radius:7px;background:rgba(255,255,255,.06);
+    border:1px solid var(--border-2);color:var(--muted);font-size:12px;flex-shrink:0}
+  .mute-top-btn.muted{color:#fca5a5;border-color:rgba(239,68,68,.4)}
+
+  main.content{width:100%;max-width:760px;margin:0 auto;flex:1;min-width:0;
+    padding:6px 8px 6px;overflow:hidden;display:flex;flex-direction:column}
+
+  #screen-cartas31{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;overflow:hidden;position:relative}
+
+  /* CABECERA DE MESA — 4 COLUMNAS */
+  .table-head{
+    display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:3px;flex-shrink:0;
+    background:var(--panel-2);border:1px solid var(--border);border-radius:9px;
+    padding:5px 6px;font-size:11px;
+  }
+  .th-cell{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+  .th-cell .lbl{font-size:8.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.2px;white-space:nowrap}
+  .th-cell .val{font-size:12px;font-weight:900;color:var(--purple-bright);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .th-cell .val.gold{color:var(--gold)}
+  .th-cell .val.green{color:var(--green)}
+  .th-cell .val.red{color:#fca5a5}
+  .th-cell .val.low{color:var(--warn)}
+  .th-cell .val.zero{color:#fca5a5}
+  .th-cell .val.free{color:#86efac}
+
+  .status-line{
+    text-align:center;font-size:11px;color:var(--muted);font-weight:700;flex-shrink:0;
+    min-height:16px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .status-line.think{color:var(--purple-bright);animation:thinkPulse 1s ease-in-out infinite}
+  @keyframes thinkPulse{0%,100%{opacity:.6}50%{opacity:1}}
+
+  /* MESA */
+  .table-board{
+    flex:1;min-height:0;display:flex;flex-direction:column;
+    position:relative;padding:2px 0;gap:4px;overflow:hidden;
+  }
+
+  .rival-row{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0}
+  .player-tag{
+    display:flex;align-items:center;gap:5px;font-size:10px;font-weight:800;
+    color:var(--muted);text-transform:uppercase;letter-spacing:.4px;
+  }
+  .player-tag .dot{width:7px;height:7px;border-radius:50%;background:var(--red);
+    box-shadow:0 0 6px var(--red);flex-shrink:0}
+  .player-tag .dot.you{background:var(--green);box-shadow:0 0 6px var(--green)}
+  .player-tag .dot.thinking{animation:dotPulse .6s ease-in-out infinite}
+  @keyframes dotPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.6}}
+  .hand-row{display:flex;justify-content:center;gap:6px;min-height:var(--card-h);position:relative}
+
+  .center-row{
+    display:flex;justify-content:center;align-items:center;gap:24px;
+    flex-shrink:0;padding:2px 0;min-height:64px;
+  }
+  .pile{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .pile-lbl{font-size:8.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.3px}
+  .deck-mini{
+    width:34px;height:48px;border-radius:6px;border:1.5px solid var(--border-2);
+    background:linear-gradient(135deg,#3b1678 0%,#1e1738 55%,#0c0918 100%);
+    display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--purple-bright);
+    box-shadow:2px 2px 0 rgba(59,22,120,.5), 4px 4px 0 rgba(30,23,56,.4), 0 2px 8px rgba(0,0,0,.5);
+    position:relative;
+  }
+  .deck-mini::before{
+    content:"";position:absolute;inset:3px;border-radius:4px;
+    border:1px dashed rgba(192,132,252,.25);pointer-events:none;
+  }
+  .deck-count{
+    position:absolute;bottom:-5px;right:-5px;
+    background:var(--gold);color:#140f00;font-size:8px;font-weight:900;
+    border-radius:50%;width:16px;height:16px;display:grid;place-items:center;
+    border:1.5px solid var(--panel);
+  }
+  .discard-mini{
+    width:34px;height:48px;border-radius:6px;
+    border:1.5px dashed var(--border-2);background:rgba(255,255,255,.02);
+    display:grid;place-items:center;font-size:11px;color:var(--muted-2);
+    position:relative;
+  }
+  .discard-mini.has-cards{border-style:solid;background:linear-gradient(160deg,#1a1430,#0a0715)}
+
+  .user-row{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0}
+
+  /* CARTAS */
+  .playing-card{
+    width:var(--card-w);height:var(--card-h);border-radius:9px;position:relative;
+    box-shadow:0 4px 12px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.1) inset;
+    transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .2s;
+    user-select:none;flex-shrink:0;overflow:hidden;
+    transform-style:preserve-3d;
+  }
+  .playing-card.clickable{cursor:pointer}
+  .playing-card.clickable:active{transform:scale(.95)}
+  .playing-card.user-card.clickable:hover{transform:translateY(-3px) scale(1.03)}
+
+  .pc-back{
+    position:absolute;inset:0;border-radius:9px;
+    background:
+      repeating-linear-gradient(45deg,rgba(168,85,247,.08) 0 4px,transparent 4px 8px),
+      linear-gradient(135deg,#3b1678 0%,#1e1738 55%,#0c0918 100%);
+    border:1.5px solid var(--border-2);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--purple-bright);font-size:20px;font-weight:900;
+    text-shadow:0 0 10px rgba(168,85,247,.7);
+    backface-visibility:hidden;
+    transition:transform .55s cubic-bezier(.3,.9,.4,1.15), opacity .3s;
+  }
+  .pc-back::before{
+    content:"";position:absolute;inset:5px;border-radius:5px;
+    border:1px dashed rgba(192,132,252,.28);
+  }
+
+  .pc-front{
+    position:absolute;inset:0;border-radius:9px;
+    background:linear-gradient(160deg,#fffef8,#f0ead6);
+    color:#1a1a1a;
+    display:flex;flex-direction:column;justify-content:space-between;
+    padding:4px 5px;font-weight:900;line-height:1;
+    backface-visibility:hidden;
+    transform:rotateY(180deg);opacity:0;
+    transition:transform .55s cubic-bezier(.3,.9,.4,1.15), opacity .3s;
+    box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.08), inset 0 0 20px rgba(245,183,39,.1);
+  }
+  .pc-front.negro{color:#0a0a0a}
+  .pc-front.rojo{color:#b91c1c}
+  .pc-corner{display:flex;flex-direction:column;align-items:center;font-size:12px;gap:0}
+  .pc-corner .pc-num{font-size:13px;letter-spacing:-.5px}
+  .pc-corner .pc-suit{font-size:11px;line-height:1}
+  .pc-corner.br{align-self:flex-end;transform:rotate(180deg)}
+  .pc-suit-big{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    font-size:28px;line-height:1;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.15));
+  }
+
+  .playing-card.revealed .pc-back{transform:rotateY(-180deg);opacity:0}
+  .playing-card.revealed .pc-front{transform:rotateY(0);opacity:1}
+  .playing-card.revealed .pc-back{display:none}
+  .playing-card.revealed .pc-front{transform:rotateY(0);opacity:1}
+
+  .playing-card.rival-card .pc-back{border-color:rgba(239,68,68,.5)}
+  .playing-card.user-card .pc-back{border-color:rgba(192,132,252,.5)}
+
+  .playing-card.selected{
+    box-shadow:0 0 0 3px var(--gold), 0 0 20px rgba(245,183,39,.6), 0 4px 12px rgba(0,0,0,.55);
+    transform:translateY(-6px) scale(1.04);
+  }
+  .playing-card.selected .pc-front{
+    background:linear-gradient(160deg,#fff8d8,#ffe9a8);
+  }
+
+  .playing-card.deal-in{animation:dealIn .55s cubic-bezier(.2,.9,.3,1.1) backwards}
+  @keyframes dealIn{
+    0%{opacity:0;transform:translateY(-80px) scale(.5) rotate(-15deg)}
+    100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+  }
+  .playing-card.draw-in{animation:drawIn .55s cubic-bezier(.2,.9,.3,1.1) backwards}
+  @keyframes drawIn{
+    0%{opacity:0;transform:translateY(-50px) scale(.4) rotate(20deg)}
+    100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+  }
+  .playing-card.discard-out{animation:discardOut .5s ease-in forwards}
+  @keyframes discardOut{
+    0%{opacity:1;transform:translateY(0) scale(1)}
+    100%{opacity:0;transform:translateY(60px) scale(.6) rotate(15deg)}
+  }
+
+  .rival-draw-fly{
+    position:absolute;top:0;left:50%;width:34px;height:48px;border-radius:6px;
+    background:linear-gradient(135deg,#3b1678 0%,#1e1738 55%,#0c0918 100%);
+    border:1.5px solid var(--border-2);z-index:20;
+    pointer-events:none;
+    box-shadow:0 4px 12px rgba(0,0,0,.5);
+    animation:rivalDrawFly 1s ease-in-out forwards;
+  }
+  @keyframes rivalDrawFly{
+    0%{opacity:0;transform:translate(-50%, 250px) scale(.8)}
+    20%{opacity:1}
+    60%{opacity:1;transform:translate(-50%, 0) scale(1)}
+    100%{opacity:0;transform:translate(-50%, 0) scale(1.1)}
+  }
+
+  .hand-sum{
+    font-size:11px;font-weight:900;color:var(--gold);text-align:center;
+    background:rgba(245,183,39,.1);border:1px solid rgba(245,183,39,.3);
+    border-radius:8px;padding:2px 10px;min-width:56px;
+  }
+  .hand-sum.over{color:#fca5a5;border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.1)}
+  .hand-sum.win{color:#86efac;border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.1)}
+
+  /* BARRA CONTROLES */
+  .control-bar{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex-shrink:0;
+    padding:6px 0 calc(6px + var(--safe-bottom));
+    border-top:1px solid var(--border);background:var(--panel-2);
+    margin:0 -8px;padding-left:8px;padding-right:8px;
+  }
+  .control-bar .btn{padding:11px 4px;font-size:12px;border-radius:10px;
+    display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1}
+  .control-bar .btn .ico{font-size:16px;line-height:1}
+  .control-bar .btn .txt{font-size:10.5px;font-weight:800;letter-spacing:.2px}
+  .control-bar .btn.loading .ico,
+  .control-bar .btn.loading .txt{opacity:0}
+  .control-bar.single{grid-template-columns:1fr}
+  .control-bar.single .btn{padding:13px;flex-direction:row;justify-content:center;gap:6px}
+  .control-bar.single .btn .ico{font-size:16px}
+  .control-bar.single .btn .txt{font-size:14px}
+
+  /* LOADING */
+  .matchmaking-overlay{
+    position:absolute;inset:0;z-index:40;background:rgba(9,7,17,.94);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:var(--radius);
+  }
+  .mm-cards{position:relative;width:80px;height:106px}
+  .mm-card{
+    position:absolute;width:74px;height:100px;border-radius:9px;
+    background:linear-gradient(135deg,#3b1678,#1e1738 55%,#0c0918);
+    border:1.5px solid var(--border-2);
+    box-shadow:0 4px 12px rgba(0,0,0,.6);
+  }
+  .mm-card::before{content:"";position:absolute;inset:4px;border-radius:5px;border:1px dashed rgba(192,132,252,.25)}
+  .mm-card.c1{animation:mmShuffle 1.4s ease-in-out infinite;left:0;top:0}
+  .mm-card.c2{animation:mmShuffle2 1.4s ease-in-out infinite;left:0;top:0}
+  @keyframes mmShuffle{
+    0%,100%{transform:translate(0,0) rotate(-4deg)}
+    50%{transform:translate(6px,-6px) rotate(6deg)}
+  }
+  @keyframes mmShuffle2{
+    0%,100%{transform:translate(0,0) rotate(4deg)}
+    50%{transform:translate(-6px,6px) rotate(-6deg)}
+  }
+  .mm-text{font-size:16px;font-weight:900;color:var(--text);letter-spacing:.3px}
+  .mm-dots::after{content:"";animation:mmDots 1.4s steps(4,end) infinite}
+  @keyframes mmDots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}100%{content:""}}
+  .mm-sub{font-size:12px;color:var(--muted);text-align:center;max-width:240px;line-height:1.4}
+
+  /* MODALES */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;
+    z-index:60;padding:16px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .modal{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--border-2);
+    border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;
+    max-height:88dvh;overflow-y:auto;box-shadow:var(--shadow)}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;
+    padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:4px}
+  .modal-head h3{margin:0;font-size:16px;font-weight:900;color:var(--gold)}
+  .modal-x{width:30px;height:30px;border-radius:8px;background:var(--panel-2);border:1px solid var(--border);color:var(--muted);font-size:16px;flex-shrink:0}
+  .quick-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .quick-row .btn{padding:10px 4px;font-size:12.5px}
+  .info-box{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;
+    font-size:13px;display:flex;flex-direction:column;gap:6px}
+  .info-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .info-row > span{color:var(--muted)}
+  .info-row > strong{text-align:right}
+
+  .pick-cards{display:flex;justify-content:center;gap:8px;padding:6px 0;min-height:var(--card-h)}
+  .pick-cards .playing-card{width:64px;height:92px;cursor:pointer}
+  .pick-cards .playing-card .pc-suit-big{font-size:22px}
+  .pick-cards .playing-card .pc-corner .pc-num{font-size:11px}
+  .pick-cards .playing-card .pc-corner .pc-suit{font-size:10px}
+
+  .toasts{position:fixed;bottom:calc(12px + var(--safe-bottom));left:50%;transform:translateX(-50%);
+    z-index:90;display:flex;flex-direction:column;gap:6px;width:calc(100% - 32px);max-width:360px;pointer-events:none}
+  .toast{background:var(--panel);border:1px solid var(--border-2);border-radius:10px;padding:10px 14px;
+    font-size:12.5px;font-weight:700;text-align:center;word-break:break-word;box-shadow:var(--shadow);
+    animation:toastIn .25s ease}
+  .toast.ok{border-color:rgba(168,85,247,.55);color:#e9d5ff}
+  .toast.err{border-color:rgba(239,68,68,.55);color:#fca5a5}
+  @keyframes toastIn{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+
+  .confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+  .confetti{position:absolute;width:8px;height:8px;opacity:0;
+    animation:confettiFall linear forwards}
+  @keyframes confettiFall{
+    0%{opacity:1;transform:translateY(-20px) rotate(0)}
+    100%{opacity:0;transform:translateY(100vh) rotate(720deg)}
+  }
+
+  @media(min-width:820px){
+    :root{--card-w:84px;--card-h:120px}
+    .topbar{padding:10px 24px}
+    main.content{padding:10px 20px}
+    .control-bar{margin:0 -20px;padding-left:20px;padding-right:20px}
+    .th-cell .lbl{font-size:9.5px}
+    .th-cell .val{font-size:13px}
+  }
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo"><span class="dot"></span><span id="brand-auth-name">CryptoFinca</span></div>
+    <h1 class="auth-title">Bienvenido</h1>
+    <p class="auth-sub">Ingresa o crea tu cuenta para jugar a La 31</p>
+    <div class="tabs">
+      <button class="tab active" data-tab="login">Entrar</button>
+      <button class="tab" data-tab="register">Registrarme</button>
+    </div>
+
+    <form id="form-login">
+      <div class="field"><label>Usuario</label><input name="username" autocomplete="username" required /></div>
+      <div class="field">
+        <label>Contraseña</label>
+        <div class="pw-wrap">
+          <input name="password" type="password" autocomplete="current-password" required />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <button class="btn" type="submit">Iniciar sesión</button>
+      <div class="msg" id="msg-login"></div>
+    </form>
+
+    <form id="form-register" class="hidden">
+      <div class="field"><label>Usuario (≥3 caracteres)</label><input name="username" autocomplete="username" required /></div>
+      <div class="field">
+        <label>Contraseña (≥6 caracteres)</label>
+        <div class="pw-wrap">
+          <input name="password" type="password" autocomplete="new-password" required minlength="6" />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Repetir contraseña</label>
+        <div class="pw-wrap">
+          <input name="password2" type="password" autocomplete="new-password" required minlength="6" />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <div class="field"><label>Teléfono (obligatorio)</label><input name="phone" type="tel" placeholder="+53 5XXXXXXX" required /></div>
+      <button class="btn" type="submit">Crear cuenta</button>
+      <div class="msg" id="msg-register"></div>
+    </form>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand-left">
+      <img id="brand-logo" class="hidden" alt="" />
+      <span id="brand-badge" class="brand-badge">🃏</span>
+    </div>
+    <div class="brand-center"><span id="brand-name" class="brand-name">La 31</span></div>
+    <div class="user-info">
+      <button class="user-chip" id="btn-user-chip">
+        <div class="avatar" id="avatar">?</div>
+        <div class="user-meta"><span class="uname" id="top-username">—</span></div>
+      </button>
+      <div class="balance-pill">
+        <span id="top-balance">0</span>
+        <span class="sym" id="top-sym">—</span>
+      </div>
+      <button type="button" class="mute-top-btn" id="nav-mute" title="Silenciar">🔊</button>
+      <button type="button" class="logout-top-btn" id="nav-logout" title="Cerrar sesión">🚪</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <section id="screen-cartas31">
+
+      <div class="table-head">
+        <div class="th-cell">
+          <span class="lbl">Ronda</span>
+          <span class="val" id="th-round">— / —</span>
+        </div>
+        <div class="th-cell">
+          <span class="lbl">Apuesta</span>
+          <span class="val gold" id="th-bet">—</span>
+        </div>
+        <div class="th-cell">
+          <span class="lbl">Bote</span>
+          <span class="val green" id="th-pot">—</span>
+        </div>
+        <div class="th-cell">
+          <span class="lbl">Hoy</span>
+          <span class="val" id="th-plays">— / —</span>
+        </div>
+      </div>
+
+      <div class="status-line" id="status-line">Pulsa <b>Jugar</b> para empezar</div>
+
+      <div class="table-board">
+        <div class="rival-row">
+          <div class="player-tag"><span class="dot" id="rival-dot"></span><span id="rival-name">Rival</span></div>
+          <div class="hand-row" id="rival-cards"></div>
+          <div class="hand-sum hidden" id="rival-sum"></div>
+        </div>
+
+        <div class="center-row">
+          <div class="pile">
+            <div class="deck-mini" id="deck">
+              <span id="deck-count" class="deck-count">0</span>
+            </div>
+            <span class="pile-lbl">Mazo</span>
+          </div>
+          <div class="pile">
+            <div class="discard-mini" id="discard">
+              <span id="discard-count" style="display:none;position:absolute;bottom:-5px;right:-5px;background:var(--muted);color:#140f00;font-size:8px;font-weight:900;border-radius:50%;width:16px;height:16px;display:grid;place-items:center;border:1.5px solid var(--panel)"></span>
+            </div>
+            <span class="pile-lbl">Descarte</span>
+          </div>
+        </div>
+
+        <div class="user-row">
+          <div class="hand-row" id="usuario-cards"></div>
+          <div class="hand-sum" id="usuario-sum">Total: 0</div>
+          <div class="player-tag"><span class="dot you"></span><span>Tú</span></div>
+        </div>
+
+        <div class="matchmaking-overlay hidden" id="matchmaking-overlay">
+          <div class="mm-cards">
+            <div class="mm-card c1"></div>
+            <div class="mm-card c2"></div>
+          </div>
+          <div class="mm-text">Buscando rival<span class="mm-dots"></span></div>
+          <div class="mm-sub">Emparejándote con un jugador de tu nivel</div>
+        </div>
+      </div>
+
+      <div class="msg" id="msg-cartas"></div>
+
+      <div class="control-bar single" id="control-bar">
+        <button class="btn btn-gold" id="btn-jugar">
+          <span class="ico">🎫</span><span class="txt">Jugar partida</span>
+        </button>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<!-- MODAL SUBIR APUESTA -->
+<div class="modal-backdrop hidden" id="modal-subir">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📈 Subir apuesta</h3>
+      <button class="modal-x" data-close>×</button>
+    </div>
+    <div class="info-box">
+      <div class="info-row"><span>Apuesta actual:</span><strong id="subir-actual">—</strong></div>
+      <div class="info-row"><span>Bote actual:</span><strong id="subir-bote">—</strong></div>
+      <div class="info-row"><span>Saldo disponible:</span><strong id="subir-saldo">—</strong></div>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label>Monto a subir</label>
+      <input id="subir-monto" type="number" min="1" step="any" inputmode="decimal" placeholder="0" />
+    </div>
+    <div class="quick-row">
+      <button type="button" class="btn btn-secondary btn-sm" data-mult="1.5">x1.5</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-mult="2">x2</button>
+      <button type="button" class="btn btn-secondary btn-sm" data-mult="2.5">x2.5</button>
+    </div>
+    <button class="btn btn-gold" id="btn-confirmar-subir">Confirmar subida</button>
+    <div class="msg" id="msg-subir"></div>
+  </div>
+</div>
+
+<!-- MODAL PEDIR CARTAS -->
+<div class="modal-backdrop hidden" id="modal-pedir">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🃏 Pedir cartas</h3>
+      <button class="modal-x" data-close>×</button>
+    </div>
+    <div class="info-box" id="pedir-info-step1">
+      <div class="info-row"><span>¿Cuántas cartas quieres?</span><strong>1, 2 o 3</strong></div>
+    </div>
+    <div class="quick-row" id="pedir-qty-row" style="grid-template-columns:repeat(3,1fr)">
+      <button type="button" class="btn btn-secondary" data-pedir="1">1</button>
+      <button type="button" class="btn btn-secondary" data-pedir="2">2</button>
+      <button type="button" class="btn btn-secondary" data-pedir="3">3</button>
+    </div>
+    <div class="info-box hidden" id="pedir-info-step2">
+      <div class="info-row"><span>Selecciona las cartas a desechar:</span><strong id="pedir-count">0 / 0</strong></div>
+    </div>
+    <div class="pick-cards hidden" id="pedir-cards"></div>
+    <button class="btn btn-gold hidden" id="btn-confirmar-pedir">Confirmar pedido</button>
+    <div class="msg" id="msg-pedir"></div>
+  </div>
+</div>
+
+<!-- MODAL SUBIDA RIVAL -->
+<div class="modal-backdrop hidden" id="modal-rival-subida">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>⚠️ Tu rival sube la apuesta</h3>
+    </div>
+    <div class="info-box">
+      <div class="info-row"><span>Tu rival sube a:</span><strong id="rival-subida-monto" style="color:var(--red)">—</strong></div>
+      <div class="info-row"><span>Tu apuesta actual:</span><strong id="rival-subida-tu">—</strong></div>
+      <div class="info-row"><span>Saldo disponible:</span><strong id="rival-subida-saldo">—</strong></div>
+    </div>
+    <button class="btn btn-green" id="btn-aceptar-subida">Aceptar e igualar</button>
+    <button class="btn btn-red" id="btn-retirarse">Retirarse (perder apuesta)</button>
+    <div class="msg" id="msg-rival-subida"></div>
+  </div>
+</div>
+
+<!-- MODAL RESULTADO -->
+<div class="modal-backdrop hidden" id="modal-resultado">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="resultado-title">Resultado</h3>
+      <button class="modal-x" data-close>×</button>
+    </div>
+    <div class="info-box" id="resultado-body"></div>
+    <button class="btn btn-gold" id="btn-resultado-nueva">Jugar otra vez</button>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<div class="confetti-layer" id="confetti-layer"></div>
+
+<script>
+const CFG = {
+  WORKER_AUTH:    "https://registro.crytofinca.workers.dev",
+  WORKER_CARTAS:  "https://cartas31.crytofinca.workers.dev",
+};
+
+const TTL = { STATIC: 24*3600*1000, USER: 15*60*1000 };
+
+const cache = {
+  get(key, ttl = TTL.USER) {
+    try {
+      const raw = localStorage.getItem("cfc31_" + key);
+      if (!raw) return null;
+      const { d, t } = JSON.parse(raw);
+      return (Date.now() - t <= ttl) ? d : null;
+    } catch { return null; }
+  },
+  getAny(key) {
+    try { return JSON.parse(localStorage.getItem("cfc31_" + key) || "null")?.d ?? null; }
+    catch { return null; }
+  },
+  set(key, d) { try { localStorage.setItem("cfc31_" + key, JSON.stringify({ d, t: Date.now() })); } catch {} },
+  remove(key) { try { localStorage.removeItem("cfc31_" + key); } catch {} },
+  clearSession() {
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith("cfc31_user_") || k.startsWith("cfc31_contadores_"))
+        localStorage.removeItem(k);
+    });
+  },
+};
+
+const state = {
+  token: localStorage.getItem("cf_token") || "",
+  userId: null,
+  user: null,
+  economy: null,
+  branding: null,
+  cartasConfig: null,
+  ronda: null,
+  playsHoy: 0,
+  maxPlays: 20,
+  manoUsuario: [],
+  mazo: [],
+  rivalOculto: [],
+  rondaActual: 0,
+  rondasRestantes: 5,
+  apuestaActual: 0,
+  apuestaRival: 0,
+  boteTotal: 0,
+  plantado: false,
+  pedirCantidad: 0,
+  pedirSeleccion: [],
+  rivalSubePendiente: null,
+  descartadas: 0,
+  yaPidioEnRonda: false,
+  busy: false,
+};
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const show = el => el?.classList.remove("hidden");
+const hide = el => el?.classList.add("hidden");
+
+function parseNum(v){
+  if(typeof v === "number") return Number.isFinite(v) ? v : 0;
+  if(v === null || v === undefined) return 0;
+  const n = Number(String(v).trim().replace(",", "."));
+  return Number.isFinite(n) ? n : 0;
+}
+function fmt(n){
+  const num = parseNum(n);
+  return num.toLocaleString("es-ES", { maximumFractionDigits: 2 });
+}
+function extraerSaldo(obj){
+  if(!obj || typeof obj !== "object") return null;
+  const vals = [obj.nuevoSaldo, obj.nuevo_saldo, obj.new_balance, obj.saldo, obj.tokens, obj.balance,
+    obj.user?.tokens, obj.user?.saldo, obj.usuario?.tokens, obj.usuario?.saldo];
+  for(const v of vals){
+    if(v !== undefined && v !== null && String(v).trim() !== ""){
+      const num = parseNum(v);
+      if(Number.isFinite(num)) return num;
+    }
+  }
+  return null;
+}
+function toast(msg, err=false){
+  const el = document.createElement("div");
+  el.className = "toast " + (err ? "err" : "ok");
+  el.textContent = msg;
+  $("#toasts").appendChild(el);
+  setTimeout(()=>el.remove(), 2600);
+}
+function decodeJwt(t){
+  try{
+    const p = t.split(".")[1];
+    return JSON.parse(atob((p + "=".repeat((4-(p.length%4))%4)).replace(/-/g,"+").replace(/_/g,"/")));
+  }catch{ return null; }
+}
+function isJwtExpired(t){
+  const p = decodeJwt(t);
+  return !p || Boolean(p.exp && Date.now() >= Number(p.exp)*1000);
+}
+
+/* ===== LOADING EN BOTONES + BLOQUEO ===== */
+function setBtnLoading(btn, loading){
+  if(!btn) return;
+  if(loading){
+    btn.classList.add("loading");
+    btn.disabled = true;
+  } else {
+    btn.classList.remove("loading");
+    btn.disabled = false;
+  }
+}
+async function withLoading(btn, fn){
+  if(state.busy) return;
+  state.busy = true;
+  setBtnLoading(btn, true);
+  try {
+    await fn();
+  } finally {
+    state.busy = false;
+    setBtnLoading(btn, false);
+  }
+}
+
+/* ===== SOUND ===== */
+const SoundLibrary = (() => {
+  let audioCtx = null, masterGain = null;
+  let muted = localStorage.getItem("cfc31_muted") === "1";
+  function init() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = muted ? 0 : 1;
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function playOsc(freq, type, startTime, duration, gainValue = 0.2, freqEnd = null) {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, startTime);
+    if (freqEnd !== null) o.frequency.exponentialRampToValueAtTime(Math.max(1, freqEnd), startTime + duration);
+    g.gain.setValueAtTime(0, startTime);
+    g.gain.linearRampToValueAtTime(gainValue, startTime + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    o.connect(g); g.connect(masterGain);
+    o.start(startTime); o.stop(startTime + duration + 0.02);
+  }
+  const sounds = {
+    tap(){ const n=audioCtx.currentTime; playOsc(1400,"sine",n,0.04,0.06,1000); },
+    card(){ const n=audioCtx.currentTime; playOsc(600,"triangle",n,0.08,0.14,900); playOsc(300,"sine",n+0.04,0.06,0.08); },
+    draw(){ const n=audioCtx.currentTime; playOsc(500,"triangle",n,0.06,0.1,800); },
+    subir(){ const n=audioCtx.currentTime; playOsc(440,"sine",n,0.12,0.12); playOsc(660,"sine",n+0.08,0.15,0.12); },
+    plantar(){ const n=audioCtx.currentTime; playOsc(523.25,"sine",n,0.15,0.15); },
+    win(){ const n=audioCtx.currentTime; [523.25,659.25,783.99,1046.5].forEach((f,i)=>playOsc(f,"sine",n+i*0.08,0.18,0.15)); },
+    lose(){ const n=audioCtx.currentTime; playOsc(440,"triangle",n,0.15,0.1); playOsc(370,"triangle",n+0.12,0.15,0.09); playOsc(311,"triangle",n+0.24,0.2,0.08,260); },
+    bust(){ const n=audioCtx.currentTime; playOsc(330,"sawtooth",n,0.15,0.12); playOsc(220,"sawtooth",n+0.1,0.25,0.12,110); },
+  };
+  function play(name){ try{ init(); const fn=sounds[name]; if(fn) fn(); }catch(e){} }
+  function setMuted(val){ muted=Boolean(val); localStorage.setItem("cfc31_muted", muted?"1":"0"); if(masterGain) masterGain.gain.value=muted?0:1; }
+  function isMuted(){ return muted; }
+  return { play, setMuted, isMuted };
+})();
+
+function lanzarConfetti(count = 50) {
+  const layer = $("#confetti-layer");
+  const colors = ["#f5b727", "#a855f7", "#22c55e", "#38bdf8", "#c084fc", "#fbbf24"];
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "%";
+    c.style.top = "-10px";
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.borderRadius = Math.random() < 0.5 ? "50%" : "2px";
+    c.style.width = (6 + Math.random() * 8) + "px";
+    c.style.height = (6 + Math.random() * 8) + "px";
+    const dur = 1.8 + Math.random() * 1.4;
+    c.style.animationDuration = dur + "s";
+    c.style.animationDelay = (Math.random() * 0.4) + "s";
+    layer.appendChild(c);
+    setTimeout(() => c.remove(), (dur + 0.6) * 1000);
+  }
+}
+
+/* ===== API WORKER ===== */
+async function apiWorker(base, path, { method="POST", body=null, auth=true }={}){
+  const headers = { "Content-Type": "application/json" };
+  if(auth && state.token) headers["Authorization"] = "Bearer " + state.token;
+  const res = await fetch(base + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok || data.ok === false){
+    const sErr = extraerSaldo(data);
+    if(sErr !== null && sErr > 0) setBalance(sErr);
+    throw new Error(data.error || data.message || data.detail || `HTTP ${res.status}`);
+  }
+  return data;
+}
+function setBalance(val){
+  const num = parseNum(val);
+  if(!state.user) state.user = { id: state.userId, username: "Jugador", tokens: num };
+  else state.user.tokens = num;
+  if(state.userId) cache.set(`user_${state.userId}`, state.user);
+  renderUser();
+}
+
+/* ===== BRANDING ===== */
+async function loadBranding(force=false){
+  const c = !force && cache.get("branding", TTL.STATIC);
+  if(c){ state.branding = c; applyBranding(); return; }
+  try{
+    const data = await apiWorker(CFG.WORKER_CARTAS, "/branding", { method: "GET", auth: false });
+    state.branding = data.branding || null;
+    cache.set("branding", state.branding);
+  }catch(e){
+    state.branding = cache.getAny("branding") || null;
+  }
+  applyBranding();
+}
+function applyBranding(){
+  const b = state.branding || {};
+  const name = b.casino_name || "CryptoFinca";
+  document.title = `${name} · La 31`;
+  $("#brand-name").textContent = "La 31";
+  $("#brand-auth-name").textContent = name;
+  if(b.logo_url){ const img = $("#brand-logo"); img.src = b.logo_url; show(img); hide($("#brand-badge")); }
+}
+
+/* ===== ECONOMY ===== */
+function applyEconomy(){
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+  const name = (state.economy?.token_name && String(state.economy.token_name).trim()) || "Tokens";
+  $$(".sym").forEach(el => el.textContent = sym);
+  $("#top-sym").textContent = sym;
+  // Actualizar textos que dependen del símbolo
+  if (state.cartasConfig) {
+    const costo = Number(state.cartasConfig.costo || 0);
+    const btnJugar = $("#btn-jugar .txt");
+    if (btnJugar) btnJugar.textContent = `Jugar partida · ${fmt(costo)} ${sym}`;
+  }
+  actualizarMesa();
+}
+async function loadEconomy(force=false){
+  const c = !force && cache.get("economy", TTL.STATIC);
+  if(c){ state.economy = c; applyEconomy(); return; }
+  try{
+    const data = await apiWorker(CFG.WORKER_CARTAS, "/user/me", { method: "GET" });
+    state.economy = {
+      token_name: (data.user?.token_name && String(data.user.token_name).trim()) || "Tokens",
+      token_symbol: (data.user?.token_symbol && String(data.user.token_symbol).trim()) || "—",
+    };
+    cache.set("economy", state.economy);
+  }catch(e){
+    state.economy = cache.getAny("economy") || { token_name: "Tokens", token_symbol: "—" };
+  }
+  applyEconomy();
+}
+
+/* ===== CONFIG ===== */
+async function loadCartasConfig(force=false){
+  const c = !force && cache.get("cartas_config", TTL.STATIC);
+  if(c){ state.cartasConfig = c; applyCartasConfig(); return; }
+  try{
+    const data = await apiWorker(CFG.WORKER_CARTAS, "/minijuego/cartas31/config", { method: "GET", auth: false });
+    state.cartasConfig = data.config || null;
+    cache.set("cartas_config", state.cartasConfig);
+  }catch(e){
+    state.cartasConfig = cache.getAny("cartas_config") || null;
+  }
+  applyCartasConfig();
+}
+function applyCartasConfig(){
+  if(state.cartasConfig){
+    state.maxPlays = Number(state.cartasConfig.max_plays_per_day || 20);
+  }
+  actualizarPlaysUI();
+  // Actualizar texto del botón Jugar con costo y símbolo
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+  const costo = Number(state.cartasConfig?.costo || 0);
+  const btnJugar = $("#btn-jugar .txt");
+  if (btnJugar) btnJugar.textContent = `Jugar partida · ${fmt(costo)} ${sym}`;
+}
+
+/* ===== USER ===== */
+async function loadUserFromWorker(force=false){
+  if(!state.userId) return;
+  const key = `user_${state.userId}`;
+  const c = !force && cache.get(key, TTL.USER);
+  if(c){ state.user = { ...c, tokens: parseNum(c.tokens) }; renderUser(); return; }
+  try{
+    const data = await apiWorker(CFG.WORKER_CARTAS, "/user/me", { method: "GET" });
+    if(data.user){
+      state.user = {
+        id: data.user.id,
+        username: data.user.username,
+        tokens: parseNum(data.user.tokens),
+      };
+      state.economy = {
+        token_name: (data.user.token_name && String(data.user.token_name).trim()) || state.economy?.token_name || "Tokens",
+        token_symbol: (data.user.token_symbol && String(data.user.token_symbol).trim()) || state.economy?.token_symbol || "—",
+      };
+      cache.set("economy", state.economy);
+      cache.set(key, state.user);
+
+      // Opción B: contadores desde /user/me
+      if (typeof data.jugadasHoy === "number") state.playsHoy = data.jugadasHoy;
+      if (typeof data.max_plays_per_day === "number") state.maxPlays = data.max_plays_per_day;
+
+      applyEconomy();
+      renderUser();
+      return;
+    }
+  }catch(e){ console.warn("[loadUserFromWorker] falló:", e.message); }
+  const fb = cache.getAny(key);
+  if(fb){ state.user = { ...fb, tokens: parseNum(fb.tokens) }; renderUser(); return; }
+  if(!state.user) state.user = { id: state.userId, username: "Jugador", tokens: 0 };
+  renderUser();
+}
+function renderUser(){
+  if(!state.user) state.user = { id: state.userId, username: "Jugador", tokens: 0 };
+  $("#top-username").textContent = state.user.username || "Jugador";
+  $("#avatar").textContent = (state.user.username || "?").slice(0,1).toUpperCase();
+  $("#top-balance").textContent = fmt(state.user.tokens);
+}
+
+/* ===== CONTADORES ===== */
+function actualizarPlaysUI() {
+  const el = $("#th-plays");
+  const usadas = Math.min(state.maxPlays, Math.max(0, Number(state.playsHoy || 0)));
+  const restantes = Math.max(0, state.maxPlays - usadas);
+  el.textContent = `${usadas} / ${state.maxPlays}`;
+  el.classList.remove("low", "zero");
+  if (restantes === 0) el.classList.add("zero");
+  else if (restantes <= 2) el.classList.add("low");
+}
+
+/* ===== AUTH ===== */
+function setAuthTab(tab){
+  $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
+  $("#form-login").classList.toggle("hidden", tab !== "login");
+  $("#form-register").classList.toggle("hidden", tab !== "register");
+}
+$$("[data-pw-toggle]").forEach(btn => {
+  btn.onclick = () => {
+    const inp = btn.previousElementSibling;
+    inp.type = inp.type === "password" ? "text" : "password";
+    btn.textContent = inp.type === "password" ? "👁" : "🙈";
+  };
+});
+async function doLogin(e){
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const msg = $("#msg-login"); msg.textContent = "Entrando…"; msg.className = "msg";
+  const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+  try{
+    const data = await apiWorker(CFG.WORKER_AUTH, "/auth/login", {
+      auth: false,
+      body: { username: fd.get("username"), password: fd.get("password") },
+    });
+    state.token = data.token;
+    localStorage.setItem("cf_token", data.token);
+    cache.clearSession();
+    const p = decodeJwt(data.token);
+    state.userId = Number(p?.sub ?? p?.userId ?? p?.user_id);
+    if(!Number.isInteger(state.userId)) throw new Error("Token inválido");
+    await bootApp();
+  }catch(err){
+    msg.textContent = err.message; msg.className = "msg error"; btn.disabled = false;
+  }
+}
+async function doRegister(e){
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const msg = $("#msg-register");
+  if(fd.get("password") !== fd.get("password2")){
+    msg.textContent = "Las contraseñas no coinciden"; msg.className = "msg error"; return;
+  }
+  msg.textContent = "Creando cuenta…"; msg.className = "msg";
+  const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+  try{
+    const data = await apiWorker(CFG.WORKER_AUTH, "/auth/register", {
+      auth: false,
+      body: { username: fd.get("username"), password: fd.get("password"), phone: fd.get("phone") },
+    });
+    state.token = data.token;
+    localStorage.setItem("cf_token", data.token);
+    cache.clearSession();
+    state.userId = Number(data.user?.id);
+    await bootApp();
+  }catch(err){
+    msg.textContent = err.message; msg.className = "msg error"; btn.disabled = false;
+  }
+}
+function logout(){
+  localStorage.removeItem("cf_token");
+  cache.clearSession();
+  state.token = ""; state.userId = null; state.user = null; state.ronda = null;
+  state.playsHoy = 0;
+  hide($("#app")); show($("#auth-screen"));
+}
+
+/* ===== RENDER CARTAS ===== */
+function renderCarta(c, opts = {}) {
+  const { revealed = true, isUser = false, isRival = false, selected = false, idx = -1, onClick = null, anim = null } = opts;
+  const div = document.createElement("div");
+  div.className = "playing-card";
+  if(revealed) div.classList.add("revealed");
+  if(isUser) div.classList.add("user-card");
+  if(isRival) div.classList.add("rival-card");
+  if(selected) div.classList.add("selected");
+  if(onClick){ div.classList.add("clickable"); div.onclick = onClick; }
+  if(anim) div.classList.add(anim);
+  div.dataset.idx = idx;
+  const colorClass = c.color === "rojo" ? "rojo" : "negro";
+  div.innerHTML = `
+    <div class="pc-back">🂠</div>
+    <div class="pc-front ${colorClass}">
+      <div class="pc-corner tl">
+        <span class="pc-num">${c.nombre || c.valor || "?"}</span>
+        <span class="pc-suit">${c.emoji || ""}</span>
+      </div>
+      <div class="pc-suit-big">${c.emoji || ""}</div>
+      <div class="pc-corner br">
+        <span class="pc-num">${c.nombre || c.valor || "?"}</span>
+        <span class="pc-suit">${c.emoji || ""}</span>
+      </div>
+    </div>
+  `;
+  return div;
+}
+function renderManoUsuario(anim = null) {
+  const cont = $("#usuario-cards");
+  cont.innerHTML = "";
+  state.manoUsuario.forEach((c, idx) => {
+    cont.appendChild(renderCarta(c, { revealed: true, isUser: true, idx, anim }));
+  });
+  actualizarSumaUsuario();
+}
+function actualizarSumaUsuario() {
+  const suma = state.manoUsuario.reduce((s, c) => s + Number(c.valor||0), 0);
+  const el = $("#usuario-sum");
+  el.textContent = `Total: ${suma}`;
+  el.classList.remove("over","win");
+  if(suma > 31) el.classList.add("over");
+  else if(suma === 31) el.classList.add("win");
+}
+function renderRivalOculto() {
+  const cont = $("#rival-cards");
+  cont.innerHTML = "";
+  const n = state.rivalOculto?.length || 3;
+  for (let i = 0; i < n; i++) {
+    cont.appendChild(renderCarta({}, { revealed: false, isRival: true, anim: "deal-in" }));
+  }
+  $("#rival-sum").classList.add("hidden");
+  $("#rival-sum").textContent = "";
+}
+function renderRivalRevelado(mano) {
+  const cont = $("#rival-cards");
+  cont.innerHTML = "";
+  mano.forEach(c => cont.appendChild(renderCarta(c, { revealed: true, isRival: true })));
+  const suma = mano.reduce((s,c)=>s+Number(c.valor||0),0);
+  const el = $("#rival-sum");
+  el.textContent = `Total: ${suma}`;
+  el.classList.remove("hidden","over","win");
+  if(suma > 31) el.classList.add("over");
+  else if(suma === 31) el.classList.add("win");
+}
+
+/* ===== ACTUALIZAR MESA ===== */
+function actualizarMesa(est) {
+  if(est){
+    if(est.rondaActual !== undefined) state.rondaActual = Number(est.rondaActual);
+    if(est.rondasRestantes !== undefined) state.rondasRestantes = Number(est.rondasRestantes);
+    if(est.apuestaActual !== undefined) state.apuestaActual = Number(est.apuestaActual);
+    if(est.apuestaRival !== undefined) state.apuestaRival = Number(est.apuestaRival);
+    if(est.boteTotal !== undefined) state.boteTotal = Number(est.boteTotal);
+    if(est.boteTotal === undefined){
+      state.boteTotal = Math.max(state.boteTotal, state.apuestaActual * 2);
+    }
+  }
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+  $("#th-round").textContent = `${state.rondaActual} / ${state.rondasRestantes}`;
+  $("#th-bet").textContent = `${fmt(state.apuestaActual)} ${sym}`;
+  $("#th-pot").textContent = `${fmt(state.boteTotal)} ${sym}`;
+  $("#deck-count").textContent = state.mazo.length;
+  actualizarPlaysUI();
+}
+function actualizarDescarte() {
+  const dc = $("#discard-count");
+  if(state.descartadas > 0){
+    dc.textContent = state.descartadas;
+    dc.style.display = "grid";
+    $("#discard").classList.add("has-cards");
+  } else {
+    dc.style.display = "none";
+    $("#discard").classList.remove("has-cards");
+  }
+}
+
+/* ===== CONTROL BAR ===== */
+function setControlBar(mode) {
+  const bar = $("#control-bar");
+  bar.innerHTML = "";
+  bar.className = "control-bar";
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+  if(mode === "idle"){
+    bar.classList.add("single");
+    const costo = Number(state.cartasConfig?.costo || 0);
+    bar.innerHTML = `
+      <button class="btn btn-gold" id="btn-jugar">
+        <span class="ico">🎫</span><span class="txt">Jugar partida · ${fmt(costo)} ${sym}</span>
+      </button>
+    `;
+    $("#btn-jugar").onclick = (e) => withLoading(e.currentTarget, jugar);
+  } else if(mode === "playing"){
+    bar.innerHTML = `
+      <button class="btn btn-purple" id="btn-subir">
+        <span class="ico">📈</span><span class="txt">Subir</span>
+      </button>
+      <button class="btn btn-secondary" id="btn-pedir">
+        <span class="ico">🃏</span><span class="txt">Pedir</span>
+      </button>
+      <button class="btn btn-green" id="btn-plantar">
+        <span class="ico">✋</span><span class="txt">Plantarse</span>
+      </button>
+    `;
+    $("#btn-subir").onclick = (e) => withLoading(e.currentTarget, abrirModalSubir);
+    $("#btn-pedir").onclick = abrirModalPedir;
+    $("#btn-plantar").onclick = (e) => withLoading(e.currentTarget, () => plantarse(false));
+    if(state.yaPidioEnRonda) $("#btn-pedir").disabled = true;
+  }
+}
+
+/* ===== JUGAR ===== */
+async function jugar() {
+  const overlay = $("#matchmaking-overlay");
+  show(overlay);
+  const waitMs = 1800 + Math.floor(Math.random() * 1800);
+  const t0 = Date.now();
+  let data = null, errorMsg = null;
+  try {
+    data = await apiWorker(CFG.WORKER_CARTAS, "/minijuego/cartas31/iniciar", { body: {} });
+  } catch(err) { errorMsg = err.message; }
+  const elapsed = Date.now() - t0;
+  if (elapsed < waitMs) await new Promise(r => setTimeout(r, waitMs - elapsed));
+  hide(overlay);
+
+  if (errorMsg) {
+    toast(errorMsg, true);
+    return;
+  }
+
+  const est = data.secuencia;
+  state.ronda = { rondaId: String(data.rondaId) };
+  state.manoUsuario = est.manoUsuarioActual || est.manoUsuarioInicial || [];
+  state.mazo = est.mazo || [];
+  state.rivalOculto = est.manoRival || [];
+  state.rondaActual = est.rondaActual || 1;
+  state.rondasRestantes = est.rondasRestantes || 5;
+  state.apuestaActual = Number(est.apuestaActual || 0);
+  state.apuestaRival = Number(est.apuestaRival || state.apuestaActual);
+  state.boteTotal = Number(est.boteTotal || 0);
+  state.plantado = false;
+  state.rivalSubePendiente = null;
+  state.descartadas = 0;
+  state.yaPidioEnRonda = false;
+
+  // Contadores desde la respuesta (Opción B)
+  if (typeof data.jugadasHoy === "number") state.playsHoy = data.jugadasHoy;
+  if (typeof data.max_plays_per_day === "number") state.maxPlays = data.max_plays_per_day;
+
+  setBalance(Number(data.nuevoSaldo || 0));
+
+  renderRivalOculto();
+  const cont = $("#usuario-cards");
+  cont.innerHTML = "";
+  for(let i = 0; i < state.manoUsuario.length; i++){
+    const c = state.manoUsuario[i];
+    const el = renderCarta(c, { revealed: true, isUser: true, idx: i, anim: "deal-in" });
+    el.style.animationDelay = (i * 0.12) + "s";
+    cont.appendChild(el);
+    SoundLibrary.play("card");
+    await new Promise(r => setTimeout(r, 120));
+  }
+  actualizarSumaUsuario();
+  actualizarMesa();
+  actualizarDescarte();
+  setControlBar("playing");
+  $("#status-line").textContent = "¡Rival encontrado! Tu turno";
+  $("#status-line").classList.remove("think");
+
+  const sumaInicial = state.manoUsuario.reduce((s,c)=>s+Number(c.valor||0),0);
+  if(sumaInicial > 31){
+    setTimeout(() => { autoPlantarsePorPasarse(); }, 700);
+    return;
+  }
+
+  await evaluarSubidaRival();
+}
+
+/* ===== AUTO PLANTARSE ===== */
+async function autoPlantarsePorPasarse() {
+  $("#status-line").textContent = "¡Te pasaste de 31!";
+  $("#status-line").classList.remove("think");
+  SoundLibrary.play("bust");
+  await new Promise(r => setTimeout(r, 900));
+  await plantarse(true);
+}
+
+/* ===== RIVAL SUBE ===== */
+async function evaluarSubidaRival() {
+  const cfg = state.cartasConfig || {};
+  const prob = Number(cfg.prob_subida_maquina || 0.12);
+  if (Math.random() >= prob) return;
+  const subida = Math.round(state.apuestaActual * 0.5);
+  if (subida <= 0) return;
+  state.rivalSubePendiente = subida;
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+  $("#rival-subida-monto").textContent = `${fmt(state.apuestaActual + subida)} ${sym}`;
+  $("#rival-subida-tu").textContent = `${fmt(state.apuestaActual)} ${sym}`;
+  $("#rival-subida-saldo").textContent = `${fmt(state.user?.tokens || 0)} ${sym}`;
+  $("#msg-rival-subida").textContent = "";
+  $("#btn-aceptar-subida").disabled = false;
+  $("#btn-aceptar-subida").classList.remove("loading");
+  $("#btn-aceptar-subida").classList.toggle("hidden", (state.user?.tokens || 0) < subida);
+  show($("#modal-rival-subida"));
+  SoundLibrary.play("subir");
+}
+
+$("#btn-aceptar-subida").onclick = (e) => withLoading(e.currentTarget, async () => {
+  const subida = state.rivalSubePendiente;
+  if (!subida) return;
+  await loadUserFromWorker(true);
+  if ((state.user?.tokens || 0) < subida) {
+    $("#msg-rival-subida").textContent = "Saldo insuficiente para igualar. Retírate.";
+    $("#msg-rival-subida").className = "msg error";
+    return;
+  }
+  try {
+    const data = await apiWorker(CFG.WORKER_CARTAS, "/minijuego/cartas31/subir", {
+      body: { rondaId: state.ronda.rondaId, monto: subida, origen: "maquina" }
+    });
+    setBalance(Number(data.nuevoSaldo || 0));
+    state.apuestaActual = Number(data.apuestaActual || state.apuestaActual);
+    state.apuestaRival = Number(data.apuestaRival || state.apuestaActual);
+    state.boteTotal = Number(data.boteTotal || state.apuestaActual * 2);
+    state.rivalSubePendiente = null;
+    hide($("#modal-rival-subida"));
+    actualizarMesa();
+    toast("Igualaste la subida del rival");
+  } catch(err) {
+    $("#msg-rival-subida").textContent = err.message;
+    $("#msg-rival-subida").className = "msg error";
+  }
+});
+
+$("#btn-retirarse").onclick = (e) => withLoading(e.currentTarget, async () => {
+  try {
+    const data = await apiWorker(CFG.WORKER_CARTAS, "/minijuego/cartas31/retirarse", {
+      body: { rondaId: state.ronda.rondaId }
+    });
+    setBalance(Number(data.nuevoSaldo || 0));
+    hide($("#modal-rival-subida"));
+    mostrarResultado({
+      title: "Te retiraste",
+      body: `<div class="info-row"><span>Apuesta perdida:</span><strong style="color:var(--red)">${fmt(state.apuestaActual)} ${(state.economy?.token_symbol||"—")}</strong></div>`,
+    });
+    state.ronda = null;
+    setControlBar("idle");
+  } catch(err) {
+    $("#msg-rival-subida").textContent = err.message;
+    $("#msg-rival-subida").className = "msg error";
+  }
+});
+
+/* ===== SUBIR APUESTA ===== */
+async function abrirModalSubir() {
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+  await loadUserFromWorker(true);
+  $("#subir-actual").textContent = `${fmt(state.apuestaActual)} ${sym}`;
+  $("#subir-bote").textContent = `${fmt(state.boteTotal)} ${sym}`;
+  $("#subir-saldo").textContent = `${fmt(state.user?.tokens || 0)} ${sym}`;
+  $("#subir-monto").value = "";
+  $("#msg-subir").textContent = ""; $("#msg-subir").className = "msg";
+  show($("#modal-subir"));
+  SoundLibrary.play("tap");
+}
+
+$$("[data-mult]").forEach(b => {
+  b.onclick = () => {
+    const mult = Number(b.dataset.mult);
+    const monto = Math.round(state.apuestaActual * (mult - 1));
+    $("#subir-monto").value = monto;
+  };
+});
+
+$("#btn-confirmar-subir").onclick = (e) => withLoading(e.currentTarget, async () => {
+  const monto = parseNum($("#subir-monto").value);
+  const msg = $("#msg-subir");
+  if (!monto || monto <= 0) { msg.textContent = "Monto inválido"; msg.className = "msg error"; return; }
+  try {
+    const data = await apiWorker(CFG.WORKER_CARTAS, "/minijuego/cartas31/subir", {
+      body: { rondaId: state.ronda.rondaId, monto, origen: "usuario" }
+    });
+    setBalance(Number(data.nuevoSaldo || 0));
+    state.apuestaActual = Number(data.apuestaActual || state.apuestaActual + monto);
+    state.apuestaRival = Number(data.apuestaRival || state.apuestaActual);
+    state.boteTotal = Number(data.boteTotal || state.apuestaActual * 2);
+    hide($("#modal-subir"));
+    actualizarMesa();
+    toast("Apuesta subida");
+    SoundLibrary.play("subir");
+  } catch(err) {
+    msg.textContent = err.message; msg.className = "msg error";
+  }
+});
+
+/* ===== PEDIR CARTAS ===== */
+function abrirModalPedir() {
+  state.pedirCantidad = 0;
+  state.pedirSeleccion = [];
+  show($("#pedir-info-step1"));
+  show($("#pedir-qty-row"));
+  hide($("#pedir-info-step2"));
+  hide($("#pedir-cards"));
+  hide($("#btn-confirmar-pedir"));
+  $("#msg-pedir").textContent = "";
+  show($("#modal-pedir"));
+  SoundLibrary.play("tap");
+}
+
+$$("[data-pedir]").forEach(b => {
+  b.onclick = () => {
+    state.pedirCantidad = Number(b.dataset.pedir);
+    state.pedirSeleccion = [];
+    hide($("#pedir-info-step1"));
+    hide($("#pedir-qty-row"));
+    show($("#pedir-info-step2"));
+    show($("#pedir-cards"));
+    $("#pedir-count").textContent = `0 / ${state.pedirCantidad}`;
+    renderPedirCards();
+    show($("#btn-confirmar-pedir"));
+  };
+});
+
+function renderPedirCards() {
+  const cont = $("#pedir-cards");
+  cont.innerHTML = "";
+  state.manoUsuario.forEach((c, idx) => {
+    const selected = state.pedirSeleccion.includes(idx);
+    const div = renderCarta(c, { revealed: true, isUser: true, selected, idx });
+    div.onclick = () => {
+      if (selected) {
+        state.pedirSeleccion = state.pedirSeleccion.filter(i => i !== idx);
+      } else {
+        if (state.pedirSeleccion.length >= state.pedirCantidad) return;
+        state.pedirSeleccion.push(idx);
+      }
+      $("#pedir-count").textContent = `${state.pedirSeleccion.length} / ${state.pedirCantidad}`;
+      renderPedirCards();
+      SoundLibrary.play("tap");
+    };
+    cont.appendChild(div);
+  });
+}
+
+$("#btn-confirmar-pedir").onclick = (e) => withLoading(e.currentTarget, async () => {
+  if (state.pedirSeleccion.length !== state.pedirCantidad) {
+    $("#msg-pedir").textContent = `Selecciona ${state.pedirCantidad} cartas`;
+    $("#msg-pedir").className = "msg error";
+    return;
+  }
+  const indicesDescarte = [...state.pedirSeleccion].sort((a,b)=>b-a);
+  for(const idx of indicesDescarte){
+    const el = document.querySelector(`#usuario-cards .playing-card[data-idx="${idx}"]`);
+    if(el) el.classList.add("discard-out");
+  }
+  SoundLibrary.play("draw");
+  await new Promise(r => setTimeout(r, 350));
+
+  const nuevas = [];
+  for (let i = 0; i < state.pedirCantidad; i++) {
+    if (state.mazo.length === 0) break;
+    nuevas.push(state.mazo.shift());
+  }
+  const nuevaMano = [...state.manoUsuario];
+  state.pedirSeleccion.forEach((idx, i) => {
+    if (nuevas[i]) nuevaMano[idx] = nuevas[i];
+  });
+  state.manoUsuario = nuevaMano;
+  state.descartadas += state.pedirCantidad;
+  state.yaPidioEnRonda = true;
+  hide($("#modal-pedir"));
+  toast(`Robaste ${nuevas.length} carta${nuevas.length>1?'s':''}`);
+  renderManoUsuario("draw-in");
+  actualizarMesa();
+  actualizarDescarte();
+
+  const suma = state.manoUsuario.reduce((s,c)=>s+Number(c.valor||0),0);
+  if(suma > 31){
+    setTimeout(() => { autoPlantarsePorPasarse(); }, 500);
+    return;
+  }
+  const btnPedir = $("#btn-pedir");
+  if(btnPedir) btnPedir.disabled = true;
+
+  avanzarRonda();
+});
+
+/* ===== RIVAL JUEGA (solo animación) ===== */
+async function rivalJuega() {
+  const rivalRow = $("#rival-cards").parentElement;
+  const dot = $("#rival-dot");
+  dot.classList.add("thinking");
+  $("#status-line").textContent = "Tu rival está pensando…";
+  $("#status-line").classList.add("think");
+  SoundLibrary.play("tap");
+  await new Promise(r => setTimeout(r, 900));
+
+  const drawFly = document.createElement("div");
+  drawFly.className = "rival-draw-fly";
+  rivalRow.style.position = "relative";
+  rivalRow.appendChild(drawFly);
+  SoundLibrary.play("draw");
+  await new Promise(r => setTimeout(r, 1000));
+  drawFly.remove();
+
+  $("#status-line").textContent = "Tu rival descarta una carta…";
+  state.descartadas += 1;
+  actualizarDescarte();
+  SoundLibrary.play("card");
+  await new Promise(r => setTimeout(r, 700));
+
+  $("#status-line").textContent = "Tu rival pasa turno";
+  await new Promise(r => setTimeout(r, 600));
+
+  dot.classList.remove("thinking");
+  $("#status-line").classList.remove("think");
+}
+
+/* ===== AVANZAR RONDA ===== */
+async function avanzarRonda() {
+  state.rondaActual++;
+  if (state.rondaActual > state.rondasRestantes) {
+    setTimeout(() => { plantarse(true); }, 600);
+    return;
+  }
+  state.yaPidioEnRonda = false;
+  actualizarMesa();
+
+  await rivalJuega();
+  if(state.busy) return;
+
+  $("#status-line").textContent = `Ronda ${state.rondaActual} · Tu turno`;
+  const btnPedir = $("#btn-pedir");
+  if(btnPedir) btnPedir.disabled = false;
+  await evaluarSubidaRival();
+}
+
+/* ===== PLANTARSE (el Worker decide el resultado) ===== */
+async function plantarse(auto = false) {
+  const btn = $("#btn-plantar");
+  if(btn) btn.disabled = true;
+  $("#status-line").classList.remove("think");
+  $("#status-line").textContent = "Mostrando cartas…";
+  SoundLibrary.play("plantar");
+  try {
+    // Solo rondaId: el Worker usa su propia mano guardada y decide el resultado.
+    const data = await apiWorker(CFG.WORKER_CARTAS, "/minijuego/cartas31/plantarse", {
+      body: { rondaId: state.ronda.rondaId }
+    });
+    setBalance(Number(data.nuevoSaldo || 0));
+    renderRivalRevelado(data.manoRival || []);
+    // Sincronizar mano del usuario con la que el Worker aceptó
+    if (Array.isArray(data.manoUsuario)) {
+      state.manoUsuario = data.manoUsuario;
+      renderManoUsuario();
+    }
+    actualizarSumaUsuario();
+
+    const premio = Number(data.premioPagado || 0);
+    const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+    if (data.resultado === "empate") {
+      SoundLibrary.play("win");
+      mostrarResultado({
+        title: "🤝 Empate",
+        body: `
+          <div class="info-row"><span>Tu mano:</span><strong>${data.sumaUsuario}</strong></div>
+          <div class="info-row"><span>Rival:</span><strong>${data.sumaRival}</strong></div>
+          <div class="info-row"><span>Apuesta devuelta:</span><strong style="color:var(--gold)">+${fmt(premio)} ${sym}</strong></div>
+        `,
+      });
+    } else if (premio > 0) {
+      SoundLibrary.play("win");
+      lanzarConfetti(60);
+      mostrarResultado({
+        title: "🎉 ¡Ganaste!",
+        body: `
+          <div class="info-row"><span>Tu mano:</span><strong>${data.sumaUsuario}</strong></div>
+          <div class="info-row"><span>Rival:</span><strong>${data.sumaRival}</strong></div>
+          <div class="info-row"><span>Premio:</span><strong style="color:var(--green)">+${fmt(premio)} ${sym}</strong></div>
+        `,
+      });
+    } else {
+      SoundLibrary.play(data.resultado === "se_paso" ? "bust" : "lose");
+      const motivo = data.resultado === "se_paso" ? "Te pasaste de 31" : "Tu rival te ganó";
+      mostrarResultado({
+        title: "😓 " + motivo,
+        body: `
+          <div class="info-row"><span>Tu mano:</span><strong>${data.sumaUsuario}</strong></div>
+          <div class="info-row"><span>Rival:</span><strong>${data.sumaRival}</strong></div>
+          <div class="info-row"><span>Perdiste:</span><strong style="color:var(--red)">-${fmt(state.apuestaActual)} ${sym}</strong></div>
+        `,
+      });
+    }
+    state.ronda = null;
+    setControlBar("idle");
+  } catch(err) {
+    toast(err.message, true);
+    if(btn) btn.disabled = false;
+  }
+}
+
+/* ===== RESULTADO ===== */
+function mostrarResultado({ title, body }) {
+  $("#resultado-title").textContent = title;
+  $("#resultado-body").innerHTML = body;
+  show($("#modal-resultado"));
+}
+
+$("#btn-resultado-nueva").onclick = () => {
+  hide($("#modal-resultado"));
+  state.ronda = null;
+  state.manoUsuario = [];
+  state.rivalOculto = [];
+  state.mazo = [];
+  state.descartadas = 0;
+  $("#rival-cards").innerHTML = "";
+  $("#usuario-cards").innerHTML = "";
+  $("#rival-sum").classList.add("hidden");
+  $("#usuario-sum").textContent = "Total: 0";
+  $("#usuario-sum").classList.remove("over","win");
+  $("#th-round").textContent = "— / —";
+  $("#th-bet").textContent = "—";
+  $("#th-pot").textContent = "—";
+  $("#deck-count").textContent = "0";
+  actualizarDescarte();
+  setControlBar("idle");
+  $("#status-line").textContent = "Pulsa Jugar para empezar";
+};
+
+/* ===== BOOT ===== */
+async function bootApp(){
+  hide($("#auth-screen")); show($("#app"));
+  if(!state.user) state.user = { id: state.userId, username: "Jugador", tokens: 0 };
+  const cu = cache.getAny(`user_${state.userId}`);
+  if(cu){ cu.tokens = parseNum(cu.tokens); state.user = cu; }
+  renderUser();
+
+  await Promise.all([
+    loadBranding(),
+    loadUserFromWorker(false),
+    loadCartasConfig(),
+  ]);
+
+  if(!state.economy) await loadEconomy();
+
+  applyEconomy();
+  applyCartasConfig();
+  actualizarPlaysUI();
+  setControlBar("idle");
+  $("#status-line").textContent = "Pulsa Jugar para empezar";
+}
+
+/* ===== MUTE ===== */
+function actualizarBotonMute(){
+  const btn = $("#nav-mute");
+  if(!btn) return;
+  if(SoundLibrary.isMuted()){ btn.textContent = "🔇"; btn.classList.add("muted"); }
+  else { btn.textContent = "🔊"; btn.classList.remove("muted"); }
+}
+$("#nav-mute").onclick = () => {
+  SoundLibrary.setMuted(!SoundLibrary.isMuted());
+  actualizarBotonMute();
+};
+actualizarBotonMute();
+
+/* ===== EVENTOS ===== */
+$$(".tab").forEach(t => t.onclick = () => setAuthTab(t.dataset.tab));
+$("#form-login").onsubmit = doLogin;
+$("#form-register").onsubmit = doRegister;
+$("#nav-logout").onclick = logout;
+$("#btn-user-chip").onclick = () => window.location.reload();
+$$("[data-close]").forEach(btn => btn.onclick = () => btn.closest(".modal-backdrop").classList.add("hidden"));
+$$(".modal-backdrop").forEach(bd => bd.onclick = e => { if(e.target === bd) bd.classList.add("hidden"); });
+
+/* ===== INIT ===== */
+(async function init(){
+  await loadBranding();
+  if(!state.token) return;
+  if(isJwtExpired(state.token)){ logout(); return; }
+  const p = decodeJwt(state.token);
+  state.userId = Number(p?.sub ?? p?.userId ?? p?.user_id);
+  if(Number.isInteger(state.userId)) await bootApp();
+  else logout();
+})();
+</script>
+</body>
+</html>

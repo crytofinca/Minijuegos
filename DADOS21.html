@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#120a24" />
+<title>CryptoFinca · Dados del Destino</title>
+<style>
+  :root{
+    --bg:#090711; --bg-2:#0f0b1d; --panel:#151028; --panel-2:#0c0918; --panel-3:#1e1738;
+    --sb-purple:#3b1678; --sb-purple-2:#5b21b6; --sb-accent:#a855f7; --sb-accent-2:#9333ea;
+    --border:#281e47; --border-2:#3b2c66;
+    --text:#f3efff; --muted:#9c8ec2; --muted-2:#6c5e91;
+    --gold:#f5b727; --gold-2:#d99b16; --purple-bright:#c084fc; --green:#22c55e;
+    --red:#ef4444; --blue:#38bdf8; --warn:#f59e0b;
+    --radius:12px; --radius-sm:8px; --radius-lg:16px;
+    --shadow:0 10px 30px rgba(0,0,0,.55);
+    --safe-top:env(safe-area-inset-top,0px);
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;
+    height:100%;overflow:hidden}
+  body{-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font-family:inherit;font-size:16px}
+  a{color:var(--gold);text-decoration:none}
+  .hidden{display:none !important}
+
+  /* AUTH */
+  #auth-screen{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;
+    padding:20px calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+    background:
+      radial-gradient(900px 420px at 50% -8%,rgba(168,85,247,.2),transparent 62%),
+      radial-gradient(700px 360px at 85% 15%,rgba(245,183,39,.11),transparent 60%),
+      var(--bg)}
+  .auth-card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--border-2);
+    border-radius:var(--radius-lg);padding:24px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .auth-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
+    background:linear-gradient(90deg,var(--sb-accent),var(--gold))}
+  .auth-logo{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:6px}
+  .auth-logo .dot{width:10px;height:10px;border-radius:50%;background:var(--purple-bright);box-shadow:0 0 14px var(--sb-accent)}
+  .auth-logo span{font-weight:900;font-size:15px;letter-spacing:.4px;text-transform:uppercase;color:var(--purple-bright)}
+  .auth-title{text-align:center;font-size:24px;font-weight:900;margin:6px 0 4px;letter-spacing:-.4px}
+  .auth-sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 18px}
+  .tabs{display:flex;gap:4px;margin-bottom:16px;background:var(--panel-2);padding:4px;border-radius:10px;border:1px solid var(--border)}
+  .tab{flex:1;padding:10px;border-radius:7px;color:var(--muted);font-weight:800;font-size:13px;transition:.18s}
+  .tab.active{background:linear-gradient(180deg,var(--sb-purple-2),var(--sb-purple));
+    color:#fff;box-shadow:0 2px 10px rgba(168,85,247,.22)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700}
+  .field input,.field select,.field textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);
+    background:var(--panel-2);color:var(--text);outline:none;transition:.18s}
+  .field input:focus,.field textarea:focus{border-color:var(--sb-accent);background:var(--panel-3)}
+  .pw-wrap{position:relative}
+  .pw-wrap input{padding-right:46px}
+  .pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    width:36px;height:36px;border-radius:8px;display:grid;place-items:center;
+    background:transparent;color:var(--muted);font-size:16px}
+  .pw-toggle:active{background:var(--panel-3)}
+  .btn{width:100%;padding:12px 14px;border-radius:10px;font-weight:900;font-size:13.5px;
+    background:linear-gradient(180deg,var(--gold),var(--gold-2));color:#140f00;
+    transition:.15s;border:1px solid rgba(245,183,39,.45);letter-spacing:.2px;
+    position:relative;overflow:hidden}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.loading{color:transparent !important;pointer-events:none}
+  .btn.loading::after{
+    content:"";position:absolute;top:50%;left:50%;
+    width:16px;height:16px;margin:-8px 0 0 -8px;
+    border:2px solid rgba(0,0,0,.2);border-top-color:rgba(0,0,0,.7);
+    border-radius:50%;animation:btnSpin .7s linear infinite;
+  }
+  .btn.loading.light::after{border-color:rgba(255,255,255,.25);border-top-color:#fff}
+  @keyframes btnSpin{to{transform:rotate(360deg)}}
+  .btn-secondary{background:var(--panel-3);color:var(--text);border:1px solid var(--border-2)}
+  .btn-purple{background:linear-gradient(180deg,#a855f7,#7e22ce);color:#fff;border:1px solid rgba(192,132,252,.45)}
+  .btn-green{background:linear-gradient(180deg,#22c55e,#16a34a);color:#fff;border:1px solid rgba(74,222,128,.45);box-shadow:0 4px 12px rgba(34,197,94,.3)}
+  .btn-green:active{transform:scale(.98);background:linear-gradient(180deg,#16a34a,#15803d)}
+  .btn-gold{background:linear-gradient(180deg,#f5b727,#d99b16);color:#140f00;border:1px solid rgba(245,183,39,.55);box-shadow:0 4px 14px rgba(245,183,39,.3)}
+  .btn-gold:active{transform:scale(.98)}
+  .btn-red{background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;border:1px solid rgba(239,68,68,.5)}
+  .btn-sm{padding:9px 12px;font-size:12px;width:auto;border-radius:8px}
+  .msg{margin-top:8px;font-size:12.5px;text-align:center;min-height:16px;line-height:1.35}
+  .msg.error{color:#fca5a5}
+  .msg.ok{color:#d8b4fe}
+
+  /* APP */
+  #app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:calc(5px + var(--safe-top)) 10px 5px;
+    background:linear-gradient(90deg,#240d4d 0%,#140d29 55%,#0c0918 100%);
+    border-bottom:2px solid var(--sb-purple-2);
+    flex-shrink:0;min-height:46px}
+  .brand-left{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .brand-badge{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--sb-accent),var(--sb-purple-2));color:#fff;font-weight:900;
+    font-size:13px;flex-shrink:0;box-shadow:0 2px 8px rgba(168,85,247,.32)}
+  .brand-center{flex:1;text-align:center;min-width:0;padding:0 4px}
+  .brand-name{font-weight:900;font-size:12.5px;letter-spacing:.2px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;color:#fff;display:block}
+  .user-info{display:flex;align-items:center;gap:4px;flex-shrink:0}
+  .user-chip{display:flex;align-items:center;gap:4px;background:var(--panel-2);
+    border:1px solid var(--border-2);border-radius:8px;padding:2px 6px}
+  .avatar{width:20px;height:20px;border-radius:5px;
+    background:linear-gradient(135deg,var(--gold),var(--gold-2));display:grid;place-items:center;
+    font-weight:900;color:#140f00;font-size:9px;flex-shrink:0}
+  .user-meta .uname{font-weight:700;font-size:9px;color:var(--muted);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;max-width:52px}
+  .balance-pill{background:rgba(168,85,247,.15);border:1px solid rgba(192,132,252,.3);
+    padding:3px 7px;border-radius:7px;display:flex;align-items:center;gap:3px;flex-shrink:0}
+  .balance-pill span{font-weight:900;font-size:11.5px;color:var(--purple-bright);white-space:nowrap}
+  .balance-pill .sym{font-size:9px;color:var(--gold)}
+  .logout-top-btn,.mute-top-btn{display:inline-flex;align-items:center;justify-content:center;
+    padding:5px 6px;border-radius:7px;background:rgba(255,255,255,.06);
+    border:1px solid var(--border-2);color:var(--muted);font-size:12px;flex-shrink:0}
+  .mute-top-btn.muted{color:#fca5a5;border-color:rgba(239,68,68,.4)}
+
+  main.content{width:100%;max-width:760px;margin:0 auto;flex:1;min-width:0;
+    padding:6px 8px 6px;overflow:hidden;display:flex;flex-direction:column}
+
+  #screen-dados{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;overflow:hidden;position:relative}
+
+  /* Cabecera de mesa (2 columnas: Tirada y Hoy) */
+  .table-head{
+    display:grid;grid-template-columns:1fr 1fr;gap:4px;flex-shrink:0;
+    background:var(--panel-2);border:1px solid var(--border);border-radius:9px;
+    padding:5px 8px;font-size:11px;
+  }
+  .th-cell{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+  .th-cell .lbl{font-size:9px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.3px}
+  .th-cell .val{font-size:12.5px;font-weight:900;color:var(--purple-bright);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .th-cell .val.gold{color:var(--gold)}
+  .th-cell .val.green{color:var(--green)}
+  .th-cell .val.low{color:var(--warn)}
+  .th-cell .val.zero{color:#fca5a5}
+
+  .status-line{
+    text-align:center;font-size:11px;color:var(--muted);font-weight:700;flex-shrink:0;
+    min-height:16px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .status-line.win{color:#86efac}
+  .status-line.lose{color:#fca5a5}
+
+  /* ===== MESA DADOS 3D ===== */
+  .dice-board{
+    flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;position:relative;padding:4px 0;
+  }
+  .dice-row{
+    display:flex;justify-content:center;align-items:center;gap:26px;
+    perspective:900px;perspective-origin:50% 50%;
+  }
+  .die-scene{
+    width:84px;height:84px;position:relative;
+    transform-style:preserve-3d;
+  }
+  .die{
+    width:84px;height:84px;position:relative;
+    transform-style:preserve-3d;
+    transform:rotateX(-25deg) rotateY(25deg);
+    will-change:transform;
+  }
+  .die-face{
+    position:absolute;width:84px;height:84px;border-radius:12px;
+    background:linear-gradient(160deg,#fffef8,#f0ead6);
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.08), inset 0 0 20px rgba(0,0,0,.06);
+    display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+    padding:9px;gap:2px;
+    backface-visibility:hidden;
+  }
+  .die-face .pip{
+    border-radius:50%;background:#111;
+    width:100%;height:100%;
+    opacity:0;
+  }
+  .die-face .pip.on{opacity:1}
+  .die-face[data-face="1"] .pip[data-pos="c"]{opacity:1}
+  .die-face[data-face="2"] .pip[data-pos="tl"],
+  .die-face[data-face="2"] .pip[data-pos="br"]{opacity:1}
+  .die-face[data-face="3"] .pip[data-pos="tl"],
+  .die-face[data-face="3"] .pip[data-pos="c"],
+  .die-face[data-face="3"] .pip[data-pos="br"]{opacity:1}
+  .die-face[data-face="4"] .pip[data-pos="tl"],
+  .die-face[data-face="4"] .pip[data-pos="tr"],
+  .die-face[data-face="4"] .pip[data-pos="bl"],
+  .die-face[data-face="4"] .pip[data-pos="br"]{opacity:1}
+  .die-face[data-face="5"] .pip[data-pos="tl"],
+  .die-face[data-face="5"] .pip[data-pos="tr"],
+  .die-face[data-face="5"] .pip[data-pos="c"],
+  .die-face[data-face="5"] .pip[data-pos="bl"],
+  .die-face[data-face="5"] .pip[data-pos="br"]{opacity:1}
+  .die-face[data-face="6"] .pip[data-pos="tl"],
+  .die-face[data-face="6"] .pip[data-pos="tr"],
+  .die-face[data-face="6"] .pip[data-pos="ml"],
+  .die-face[data-face="6"] .pip[data-pos="mr"],
+  .die-face[data-face="6"] .pip[data-pos="bl"],
+  .die-face[data-face="6"] .pip[data-pos="br"]{opacity:1}
+
+  .die-face.front  { transform: translateZ(42px); }
+  .die-face.back   { transform: rotateY(180deg) translateZ(42px); }
+  .die-face.right  { transform: rotateY(90deg) translateZ(42px); }
+  .die-face.left   { transform: rotateY(-90deg) translateZ(42px); }
+  .die-face.top    { transform: rotateX(90deg) translateZ(42px); }
+  .die-face.bottom { transform: rotateX(-90deg) translateZ(42px); }
+
+  .die-scene::after{
+    content:"";position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);
+    width:70px;height:12px;border-radius:50%;
+    background:radial-gradient(ellipse at center,rgba(0,0,0,.55),transparent 70%);
+    filter:blur(2px);pointer-events:none;
+  }
+
+  .die-sum{
+    font-size:14px;font-weight:900;color:var(--gold);text-align:center;
+    background:rgba(245,183,39,.1);border:1px solid rgba(245,183,39,.3);
+    border-radius:10px;padding:4px 16px;min-width:70px;
+  }
+  .die-sum.win{color:#86efac;border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.1)}
+  .die-sum.lose{color:#fca5a5;border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.1)}
+
+  /* Apuestas */
+  .bets-wrap{
+    display:flex;flex-direction:column;gap:6px;flex-shrink:0;
+  }
+  .bets-title{
+    font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;
+    letter-spacing:.4px;text-align:center;margin-bottom:2px;
+  }
+  .bets-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:6px;
+  }
+  .bet-btn{
+    background:var(--panel);border:1.5px solid var(--border-2);border-radius:10px;
+    padding:8px 10px;text-align:left;transition:.15s;position:relative;
+    display:flex;flex-direction:column;gap:2px;
+  }
+  .bet-btn:active{transform:scale(.98)}
+  .bet-btn.selected{
+    border-color:var(--gold);
+    background:linear-gradient(180deg,rgba(245,183,39,.18),rgba(245,183,39,.06));
+    box-shadow:0 0 0 2px rgba(245,183,39,.25), 0 4px 14px rgba(245,183,39,.25);
+  }
+  .bet-btn .bname{font-size:11.5px;font-weight:900;color:#fff;line-height:1.1}
+  .bet-btn .bmult{font-size:11px;font-weight:900;color:var(--gold);line-height:1.1}
+  .bet-btn .bprob{font-size:9px;color:var(--muted);line-height:1.1}
+  .bet-btn.selected .bmult{color:var(--gold)}
+  .bet-btn:disabled{opacity:.45;cursor:not-allowed}
+
+  .exact-selector{
+    display:grid;grid-template-columns:repeat(6,1fr);gap:4px;
+    background:var(--panel-2);border:1px solid var(--border);border-radius:10px;
+    padding:6px;
+  }
+  .exact-btn{
+    background:var(--panel);border:1px solid var(--border-2);border-radius:7px;
+    padding:6px 2px;text-align:center;font-weight:900;color:var(--text);
+    font-size:12px;transition:.12s;line-height:1.1;
+  }
+  .exact-btn small{display:block;font-size:8px;color:var(--gold);font-weight:800;margin-top:1px}
+  .exact-btn:active{transform:scale(.96)}
+  .exact-btn.selected{
+    border-color:var(--gold);
+    background:linear-gradient(180deg,rgba(245,183,39,.22),rgba(245,183,39,.06));
+    color:#fff;
+  }
+
+  /* Barra inferior */
+  .control-bar{
+    flex-shrink:0;
+    padding:6px 0 calc(6px + var(--safe-bottom));
+    border-top:1px solid var(--border);background:var(--panel-2);
+    margin:0 -8px;padding-left:8px;padding-right:8px;
+    display:grid;grid-template-columns:1fr;gap:6px;
+  }
+  .control-bar .btn{padding:14px;font-size:15px;border-radius:12px;
+    display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px}
+  .control-bar .btn .ico{font-size:17px}
+  .control-bar .btn .txt{font-size:14px;font-weight:900}
+  .control-bar .btn.loading .ico,
+  .control-bar .btn.loading .txt{opacity:0}
+
+  /* Historial */
+  .history-line{
+    font-size:10px;color:var(--muted);text-align:center;flex-shrink:0;
+    padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    height:14px;
+  }
+  .history-line .h-win{color:#86efac;font-weight:900}
+  .history-line .h-lose{color:#fca5a5;font-weight:900}
+
+  /* Toasts */
+  .toasts{position:fixed;bottom:calc(12px + var(--safe-bottom));left:50%;transform:translateX(-50%);
+    z-index:90;display:flex;flex-direction:column;gap:6px;width:calc(100% - 32px);max-width:360px;pointer-events:none}
+  .toast{background:var(--panel);border:1px solid var(--border-2);border-radius:10px;padding:10px 14px;
+    font-size:12.5px;font-weight:700;text-align:center;word-break:break-word;box-shadow:var(--shadow);
+    animation:toastIn .25s ease}
+  .toast.ok{border-color:rgba(168,85,247,.55);color:#e9d5ff}
+  .toast.err{border-color:rgba(239,68,68,.55);color:#fca5a5}
+  @keyframes toastIn{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+
+  .confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+  .confetti{position:absolute;width:8px;height:8px;opacity:0;
+    animation:confettiFall linear forwards}
+  @keyframes confettiFall{
+    0%{opacity:1;transform:translateY(-20px) rotate(0)}
+    100%{opacity:0;transform:translateY(100vh) rotate(720deg)}
+  }
+
+  @media(min-width:820px){
+    .topbar{padding:10px 24px}
+    main.content{padding:10px 20px}
+    .control-bar{margin:0 -20px;padding-left:20px;padding-right:20px}
+    .bets-grid{grid-template-columns:repeat(4,1fr)}
+  }
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo"><span class="dot"></span><span id="brand-auth-name">CryptoFinca</span></div>
+    <h1 class="auth-title">Bienvenido</h1>
+    <p class="auth-sub">Ingresa o crea tu cuenta para jugar a Dados</p>
+    <div class="tabs">
+      <button class="tab active" data-tab="login">Entrar</button>
+      <button class="tab" data-tab="register">Registrarme</button>
+    </div>
+
+    <form id="form-login">
+      <div class="field"><label>Usuario</label><input name="username" autocomplete="username" required /></div>
+      <div class="field">
+        <label>Contraseña</label>
+        <div class="pw-wrap">
+          <input name="password" type="password" autocomplete="current-password" required />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <button class="btn" type="submit">Iniciar sesión</button>
+      <div class="msg" id="msg-login"></div>
+    </form>
+
+    <form id="form-register" class="hidden">
+      <div class="field"><label>Usuario (≥3 caracteres)</label><input name="username" autocomplete="username" required /></div>
+      <div class="field">
+        <label>Contraseña (≥6 caracteres)</label>
+        <div class="pw-wrap">
+          <input name="password" type="password" autocomplete="new-password" required minlength="6" />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Repetir contraseña</label>
+        <div class="pw-wrap">
+          <input name="password2" type="password" autocomplete="new-password" required minlength="6" />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <div class="field"><label>Teléfono (obligatorio)</label><input name="phone" type="tel" placeholder="+53 5XXXXXXX" required /></div>
+      <button class="btn" type="submit">Crear cuenta</button>
+      <div class="msg" id="msg-register"></div>
+    </form>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand-left">
+      <img id="brand-logo" class="hidden" alt="" />
+      <span id="brand-badge" class="brand-badge">🎲</span>
+    </div>
+    <div class="brand-center"><span id="brand-name" class="brand-name">Dados del Destino</span></div>
+    <div class="user-info">
+      <button class="user-chip" id="btn-user-chip">
+        <div class="avatar" id="avatar">?</div>
+        <div class="user-meta"><span class="uname" id="top-username">—</span></div>
+      </button>
+      <div class="balance-pill">
+        <span id="top-balance">0</span>
+        <span class="sym" id="top-sym">—</span>
+      </div>
+      <button type="button" class="mute-top-btn" id="nav-mute" title="Silenciar">🔊</button>
+      <button type="button" class="logout-top-btn" id="nav-logout" title="Cerrar sesión">🚪</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <section id="screen-dados">
+
+      <div class="table-head">
+        <div class="th-cell">
+          <span class="lbl">Tirada</span>
+          <span class="val gold" id="th-costo">—</span>
+        </div>
+        <div class="th-cell">
+          <span class="lbl">Hoy</span>
+          <span class="val" id="th-plays">— / —</span>
+        </div>
+      </div>
+
+      <div class="status-line" id="status-line">Elige tu apuesta y tira los dados</div>
+
+      <div class="dice-board">
+        <div class="dice-row">
+          <div class="die-scene" id="die1-scene">
+            <div class="die" id="die1">
+              <div class="die-face front" data-face="1">
+                <span class="pip" data-pos="tl"></span><span class="pip" data-pos="tr"></span><span class="pip" data-pos="ml"></span>
+                <span class="pip" data-pos="c"></span>
+                <span class="pip" data-pos="mr"></span><span class="pip" data-pos="bl"></span><span class="pip" data-pos="br"></span>
+              </div>
+              <div class="die-face back" data-face="6">
+                <span class="pip" data-pos="tl"></span><span class="pip" data-pos="tr"></span><span class="pip" data-pos="ml"></span>
+                <span class="pip" data-pos="c"></span>
+                <span class="pip" data-pos="mr"></span><span class="pip" data-pos="bl"></span><span class="pip" data-pos="br"></span>
+              </div>
+              <div class="die-face right" data-face="3">
+                <span class="pip" data-pos="tl"></span><span class="pip" data-pos="tr"></span><span class="pip" data-pos="ml"></span>
+                <span class="pip" data-pos="c"></span>
+                <span class="pip" data-pos="mr"></span><span class="pip" data-pos="bl"></span><span class="pip" data-pos="br"></span>
+              </div>
+              <div class="die-face left" data-face="4">
+                <span class="pip" data-pos="tl"></span><span class="pip" data-pos="tr"></span><span class="pip" data-pos="ml"></span>
+                <span class="pip" data-pos="c"></span>
+                <span class="pip" data-pos="mr"></span><span class="pip" data-pos="bl"></span><span class="pip" data-pos="br"></span>
+              </div>
+              <div class="die-face top" data-face="5">
+                <span class="pip" data-pos="tl"></span><span class="pip" data-pos="tr"></span><span class="pip" data-pos="ml"></span>
+                <span class="pip" data-pos="c"></span>
+                <span class="pip" data-pos="mr"></span><span class="pip" data-pos="bl"></span><span class="pip" data-pos="br"></span>
+              </div>
+              <div class="die-face bottom" data-face="2">
+                <span class="pip" data-pos="tl"></span><span class="pip" data-pos="tr"></span><span class="pip" data-pos="ml"></span>
+                <span class="pip" data-pos="c"></span>
+                <span class="pip" data-pos="mr"></span><span class="pip" data-pos="bl"></span><span class="pip" data-pos="br"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="die-scene" id="die2-scene">
+            <div class="die" id="die2">
+              <div class="die-face front" data-face="1">
+                <span class="pip" data-pos="tl"></span><span class="pip" data-pos="tr"></span><span class="pip" data-pos="ml"></span>
+                <span class="pip" data-pos="c"></span>
+                <span class="pip" data-pos="mr"></span><span class="pip" data-pos="bl"></span><span class="pip" data-pos="br"></span>
+              </div>
+              <div class="die-face back" data-face="6">
+                <span class="pip" data-pos="tl"></span><span class="pip" data-pos="tr"></span><span class="pip" data-pos="ml"></span>
+                <span class="pip" data-pos="c"></span>
+                <span class="pip" data-pos="mr"></span><span class="pip" data-pos="bl"></span><span class="pip" data-pos="br"></span>
+              </div>
+              <div class="die-face right" data-face="3">
+                <span class="pip" data-pos="tl"></span><span class="pip" data-pos="tr"></span><span class="pip" data-pos="ml"></span>
+                <span class="pip" data-pos="c"></span>
+                <span class="pip" data-pos="mr"></span><span class="pip" data-pos="bl"></span><span class="pip" data-pos="br"></span>
+              </div>
+              <div class="die-face left" data-face="4">
+                <span class="pip" data-pos="tl"></span><span class="pip" data-pos="tr"></span><span class="pip" data-pos="ml"></span>
+                <span class="pip" data-pos="c"></span>
+                <span class="pip" data-pos="mr"></span><span class="pip" data-pos="bl"></span><span class="pip" data-pos="br"></span>
+              </div>
+              <div class="die-face top" data-face="5">
+                <span class="pip" data-pos="tl"></span><span class="pip" data-pos="tr"></span><span class="pip" data-pos="ml"></span>
+                <span class="pip" data-pos="c"></span>
+                <span class="pip" data-pos="mr"></span><span class="pip" data-pos="bl"></span><span class="pip" data-pos="br"></span>
+              </div>
+              <div class="die-face bottom" data-face="2">
+                <span class="pip" data-pos="tl"></span><span class="pip" data-pos="tr"></span><span class="pip" data-pos="ml"></span>
+                <span class="pip" data-pos="c"></span>
+                <span class="pip" data-pos="mr"></span><span class="pip" data-pos="bl"></span><span class="pip" data-pos="br"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="die-sum" id="die-sum">Suma: —</div>
+        <div class="history-line" id="history-line"></div>
+      </div>
+
+      <div class="bets-wrap">
+        <div class="bets-title">Elige tu apuesta</div>
+        <div class="bets-grid" id="bets-grid">
+          <button type="button" class="bet-btn" data-apuesta="bajo">
+            <span class="bname">⬇️ Suma Baja</span>
+            <span class="bmult">x1.68 · 2-6</span>
+            <span class="bprob">41.7%</span>
+          </button>
+          <button type="button" class="bet-btn" data-apuesta="siete">
+            <span class="bname">🎯 Suma 7</span>
+            <span class="bmult">x4.20 · Exacto</span>
+            <span class="bprob">16.7%</span>
+          </button>
+          <button type="button" class="bet-btn" data-apuesta="alto">
+            <span class="bname">⬆️ Suma Alta</span>
+            <span class="bmult">x1.68 · 8-12</span>
+            <span class="bprob">41.7%</span>
+          </button>
+          <button type="button" class="bet-btn" data-apuesta="doble">
+            <span class="bname">🎲 Doble</span>
+            <span class="bmult">x4.20 · Iguales</span>
+            <span class="bprob">16.7%</span>
+          </button>
+        </div>
+        <div class="bets-grid" style="grid-template-columns:1fr">
+          <button type="button" class="bet-btn" data-apuesta="exacto" id="btn-exacto">
+            <span class="bname">🎲 Número exacto (2-12)</span>
+            <span class="bmult" id="exacto-mult-display">Elige el número abajo</span>
+            <span class="bprob">Pago según número</span>
+          </button>
+        </div>
+        <div class="exact-selector hidden" id="exact-selector"></div>
+      </div>
+
+      <div class="control-bar">
+        <button class="btn btn-gold" id="btn-tirar" disabled>
+          <span class="ico">🎲</span><span class="txt">Tirar dados</span>
+        </button>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<div class="confetti-layer" id="confetti-layer"></div>
+
+<script>
+const CFG = {
+  WORKER_AUTH: "https://registro.crytofinca.workers.dev",
+  WORKER_DADOS: "https://dados21.crytofinca.workers.dev",
+};
+
+const TTL = { STATIC: 24*3600*1000, USER: 15*60*1000 };
+
+const cache = {
+  get(key, ttl = TTL.USER) {
+    try {
+      const raw = localStorage.getItem("cfd21_" + key);
+      if (!raw) return null;
+      const { d, t } = JSON.parse(raw);
+      return (Date.now() - t <= ttl) ? d : null;
+    } catch { return null; }
+  },
+  getAny(key) {
+    try { return JSON.parse(localStorage.getItem("cfd21_" + key) || "null")?.d ?? null; }
+    catch { return null; }
+  },
+  set(key, d) { try { localStorage.setItem("cfd21_" + key, JSON.stringify({ d, t: Date.now() })); } catch {} },
+  remove(key) { try { localStorage.removeItem("cfd21_" + key); } catch {} },
+  clearSession() {
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith("cfd21_user_") || k.startsWith("cfd21_contadores_"))
+        localStorage.removeItem(k);
+    });
+  },
+};
+
+const state = {
+  token: localStorage.getItem("cf_token") || "",
+  userId: null,
+  user: null,
+  economy: null,
+  branding: null,
+  dadosConfig: null,
+  playsHoy: 0,
+  maxPlays: 30,
+  apuestaSel: null,
+  numeroExacto: null,
+  rolling: false,
+  history: [],
+  busy: false,
+};
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const show = el => el?.classList.remove("hidden");
+const hide = el => el?.classList.add("hidden");
+
+function parseNum(v){
+  if(typeof v === "number") return Number.isFinite(v) ? v : 0;
+  if(v === null || v === undefined) return 0;
+  const n = Number(String(v).trim().replace(",", "."));
+  return Number.isFinite(n) ? n : 0;
+}
+function fmt(n){
+  const num = parseNum(n);
+  return num.toLocaleString("es-ES", { maximumFractionDigits: 2 });
+}
+function extraerSaldo(obj){
+  if(!obj || typeof obj !== "object") return null;
+  const vals = [obj.nuevoSaldo, obj.nuevo_saldo, obj.new_balance, obj.saldo, obj.tokens, obj.balance,
+    obj.user?.tokens, obj.user?.saldo, obj.usuario?.tokens, obj.usuario?.saldo];
+  for(const v of vals){
+    if(v !== undefined && v !== null && String(v).trim() !== ""){
+      const num = parseNum(v);
+      if(Number.isFinite(num)) return num;
+    }
+  }
+  return null;
+}
+function toast(msg, err=false){
+  const el = document.createElement("div");
+  el.className = "toast " + (err ? "err" : "ok");
+  el.textContent = msg;
+  $("#toasts").appendChild(el);
+  setTimeout(()=>el.remove(), 2600);
+}
+function decodeJwt(t){
+  try{
+    const p = t.split(".")[1];
+    return JSON.parse(atob((p + "=".repeat((4-(p.length%4))%4)).replace(/-/g,"+").replace(/_/g,"/")));
+  }catch{ return null; }
+}
+function isJwtExpired(t){
+  const p = decodeJwt(t);
+  return !p || Boolean(p.exp && Date.now() >= Number(p.exp)*1000);
+}
+
+/* ===== LOADING + BLOQUEO ===== */
+function setBtnLoading(btn, loading){
+  if(!btn) return;
+  if(loading){ btn.classList.add("loading"); btn.disabled = true; }
+  else { btn.classList.remove("loading"); btn.disabled = false; }
+}
+async function withLoading(btn, fn){
+  if(state.busy) return;
+  state.busy = true;
+  setBtnLoading(btn, true);
+  try { await fn(); }
+  finally { state.busy = false; setBtnLoading(btn, false); }
+}
+
+/* ===== SOUND ===== */
+const SoundLibrary = (() => {
+  let audioCtx = null, masterGain = null;
+  let muted = localStorage.getItem("cfd21_muted") === "1";
+  function init() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = muted ? 0 : 1;
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function playOsc(freq, type, startTime, duration, gainValue = 0.2, freqEnd = null) {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, startTime);
+    if (freqEnd !== null) o.frequency.exponentialRampToValueAtTime(Math.max(1, freqEnd), startTime + duration);
+    g.gain.setValueAtTime(0, startTime);
+    g.gain.linearRampToValueAtTime(gainValue, startTime + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    o.connect(g); g.connect(masterGain);
+    o.start(startTime); o.stop(startTime + duration + 0.02);
+  }
+  function playNoise(startTime, duration, gainValue = 0.1, filterFreq = 2000, filterType = "highpass") {
+    const bufferSize = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = filterType;
+    filter.frequency.value = filterFreq;
+    filter.Q.value = 0.8;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(gainValue, startTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    noise.connect(filter); filter.connect(g); g.connect(masterGain);
+    noise.start(startTime); noise.stop(startTime + duration);
+  }
+  const sounds = {
+    tap(){ const n=audioCtx.currentTime; playOsc(1400,"sine",n,0.04,0.06,1000); },
+    diceRoll(){
+      const n = audioCtx.currentTime;
+      for (let i = 0; i < 5; i++) {
+        playNoise(n + i * 0.12, 0.04, 0.15, 1500 + Math.random() * 1000, "bandpass");
+      }
+      playOsc(300, "sine", n, 0.15, 0.1);
+    },
+    win(){ const n=audioCtx.currentTime; [523.25,659.25,783.99,1046.5].forEach((f,i)=>playOsc(f,"sine",n+i*0.08,0.18,0.15)); },
+    lose(){ const n=audioCtx.currentTime; playOsc(440,"triangle",n,0.15,0.1); playOsc(370,"triangle",n+0.12,0.15,0.09); playOsc(311,"triangle",n+0.24,0.2,0.08,260); },
+  };
+  function play(name){ try{ init(); const fn=sounds[name]; if(fn) fn(); }catch(e){} }
+  function setMuted(val){ muted=Boolean(val); localStorage.setItem("cfd21_muted", muted?"1":"0"); if(masterGain) masterGain.gain.value=muted?0:1; }
+  function isMuted(){ return muted; }
+  return { play, setMuted, isMuted };
+})();
+
+function lanzarConfetti(count = 60) {
+  const layer = $("#confetti-layer");
+  const colors = ["#f5b727", "#a855f7", "#22c55e", "#38bdf8", "#c084fc", "#fbbf24"];
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "%";
+    c.style.top = "-10px";
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.borderRadius = Math.random() < 0.5 ? "50%" : "2px";
+    c.style.width = (6 + Math.random() * 8) + "px";
+    c.style.height = (6 + Math.random() * 8) + "px";
+    const dur = 1.8 + Math.random() * 1.4;
+    c.style.animationDuration = dur + "s";
+    c.style.animationDelay = (Math.random() * 0.4) + "s";
+    layer.appendChild(c);
+    setTimeout(() => c.remove(), (dur + 0.6) * 1000);
+  }
+}
+
+/* ===== API WORKER ===== */
+async function apiWorker(base, path, { method="POST", body=null, auth=true }={}){
+  const headers = { "Content-Type": "application/json" };
+  if(auth && state.token) headers["Authorization"] = "Bearer " + state.token;
+  const res = await fetch(base + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok || data.ok === false){
+    const sErr = extraerSaldo(data);
+    if(sErr !== null && sErr > 0) setBalance(sErr);
+    throw new Error(data.error || data.message || data.detail || `HTTP ${res.status}`);
+  }
+  return data;
+}
+function setBalance(val){
+  const num = parseNum(val);
+  if(!state.user) state.user = { id: state.userId, username: "Jugador", tokens: num };
+  else state.user.tokens = num;
+  if(state.userId) cache.set(`user_${state.userId}`, state.user);
+  renderUser();
+}
+
+/* ===== BRANDING ===== */
+async function loadBranding(force=false){
+  const c = !force && cache.get("branding", TTL.STATIC);
+  if(c){ state.branding = c; applyBranding(); return; }
+  try{
+    const data = await apiWorker(CFG.WORKER_DADOS, "/branding", { method: "GET", auth: false });
+    state.branding = data.branding || null;
+    cache.set("branding", state.branding);
+  }catch(e){
+    state.branding = cache.getAny("branding") || null;
+  }
+  applyBranding();
+}
+function applyBranding(){
+  const b = state.branding || {};
+  const name = b.casino_name || "CryptoFinca";
+  document.title = `${name} · Dados del Destino`;
+  $("#brand-name").textContent = "Dados del Destino";
+  $("#brand-auth-name").textContent = name;
+  if(b.logo_url){ const img = $("#brand-logo"); img.src = b.logo_url; show(img); hide($("#brand-badge")); }
+}
+
+/* ===== ECONOMY ===== */
+function applyEconomy(){
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+  const name = (state.economy?.token_name && String(state.economy.token_name).trim()) || "Tokens";
+  $$(".sym").forEach(el => el.textContent = sym);
+  $("#top-sym").textContent = sym;
+  if (state.dadosConfig) {
+    const costo = Number(state.dadosConfig.costo || 0);
+    $("#th-costo").textContent = `${fmt(costo)} ${sym}`;
+  }
+  actualizarTirarBtn();
+}
+async function loadEconomy(force=false){
+  const c = !force && cache.get("economy", TTL.STATIC);
+  if(c){ state.economy = c; applyEconomy(); return; }
+  try{
+    const data = await apiWorker(CFG.WORKER_DADOS, "/user/me", { method: "GET" });
+    state.economy = {
+      token_name: (data.user?.token_name && String(data.user.token_name).trim()) || "Tokens",
+      token_symbol: (data.user?.token_symbol && String(data.user.token_symbol).trim()) || "—",
+    };
+    cache.set("economy", state.economy);
+  }catch(e){
+    state.economy = cache.getAny("economy") || { token_name: "Tokens", token_symbol: "—" };
+  }
+  applyEconomy();
+}
+
+/* ===== CONFIG ===== */
+async function loadDadosConfig(force=false){
+  const c = !force && cache.get("dados_config", TTL.STATIC);
+  if(c){ state.dadosConfig = c; aplicarConfigUI(); return; }
+  try{
+    const data = await apiWorker(CFG.WORKER_DADOS, "/minijuego/dados21/config", { method: "GET", auth: false });
+    state.dadosConfig = data.config || null;
+    cache.set("dados_config", state.dadosConfig);
+  }catch(e){
+    state.dadosConfig = cache.getAny("dados_config") || null;
+  }
+  aplicarConfigUI();
+}
+
+function aplicarConfigUI() {
+  const c = state.dadosConfig;
+  if (!c) return;
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+  $("#th-costo").textContent = `${fmt(c.costo)} ${sym}`;
+  if (typeof c.max_plays_per_day === "number") state.maxPlays = c.max_plays_per_day;
+
+  const ap = c.apuestas || {};
+  if (ap.bajo)  $('[data-apuesta="bajo"] .bmult').textContent = `x${ap.bajo.mult} · 2-6`;
+  if (ap.siete) $('[data-apuesta="siete"] .bmult').textContent = `x${ap.siete.mult} · Exacto`;
+  if (ap.alto)  $('[data-apuesta="alto"] .bmult').textContent = `x${ap.alto.mult} · 8-12`;
+  if (ap.doble) $('[data-apuesta="doble"] .bmult').textContent = `x${ap.doble.mult} · Iguales`;
+
+  const sel = $("#exact-selector");
+  if (ap.exacto && ap.exacto.mults && sel.children.length === 0) {
+    sel.innerHTML = "";
+    for (let n = 2; n <= 12; n++) {
+      const mult = ap.exacto.mults[n];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "exact-btn";
+      btn.dataset.num = n;
+      btn.innerHTML = `${n}<small>x${mult}</small>`;
+      btn.onclick = () => {
+        state.numeroExacto = n;
+        $$(".exact-btn").forEach(b => b.classList.toggle("selected", Number(b.dataset.num) === n));
+        $("#exacto-mult-display").textContent = `x${mult} · Suma ${n}`;
+        SoundLibrary.play("tap");
+      };
+      sel.appendChild(btn);
+    }
+  }
+
+  actualizarPlaysUI();
+  actualizarTirarBtn();
+}
+
+/* ===== USER ===== */
+async function loadUserFromWorker(force=false){
+  if(!state.userId) return;
+  const key = `user_${state.userId}`;
+  const c = !force && cache.get(key, TTL.USER);
+  if(c){ state.user = { ...c, tokens: parseNum(c.tokens) }; renderUser(); return; }
+  try{
+    const data = await apiWorker(CFG.WORKER_DADOS, "/user/me", { method: "GET" });
+    if(data.user){
+      state.user = {
+        id: data.user.id,
+        username: data.user.username,
+        tokens: parseNum(data.user.tokens),
+      };
+      const sym = data.user.token_symbol && String(data.user.token_symbol).trim();
+      const name = data.user.token_name && String(data.user.token_name).trim();
+      if (sym) {
+        state.economy = {
+          token_name: name || state.economy?.token_name || "Tokens",
+          token_symbol: sym,
+        };
+        cache.set("economy", state.economy);
+      }
+      cache.set(key, state.user);
+
+      if (typeof data.jugadasHoy === "number") state.playsHoy = data.jugadasHoy;
+      if (typeof data.max_plays_per_day === "number") state.maxPlays = data.max_plays_per_day;
+
+      applyEconomy();
+      renderUser();
+      return;
+    }
+  }catch(e){ console.warn("[loadUserFromWorker] falló:", e.message); }
+  const fb = cache.getAny(key);
+  if(fb){ state.user = { ...fb, tokens: parseNum(fb.tokens) }; renderUser(); return; }
+  if(!state.user) state.user = { id: state.userId, username: "Jugador", tokens: 0 };
+  renderUser();
+}
+function renderUser(){
+  if(!state.user) state.user = { id: state.userId, username: "Jugador", tokens: 0 };
+  $("#top-username").textContent = state.user.username || "Jugador";
+  $("#avatar").textContent = (state.user.username || "?").slice(0,1).toUpperCase();
+  $("#top-balance").textContent = fmt(state.user.tokens);
+}
+
+/* ===== CONTADORES ===== */
+function actualizarPlaysUI() {
+  const el = $("#th-plays");
+  const usadas = Math.min(state.maxPlays, Math.max(0, Number(state.playsHoy || 0)));
+  const restantes = Math.max(0, state.maxPlays - usadas);
+  el.textContent = `${usadas} / ${state.maxPlays}`;
+  el.classList.remove("low","zero");
+  if(restantes === 0) el.classList.add("zero");
+  else if(restantes <= 3) el.classList.add("low");
+  actualizarTirarBtn();
+}
+
+/* ===== AUTH ===== */
+function setAuthTab(tab){
+  $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
+  $("#form-login").classList.toggle("hidden", tab !== "login");
+  $("#form-register").classList.toggle("hidden", tab !== "register");
+}
+$$("[data-pw-toggle]").forEach(btn => {
+  btn.onclick = () => {
+    const inp = btn.previousElementSibling;
+    inp.type = inp.type === "password" ? "text" : "password";
+    btn.textContent = inp.type === "password" ? "👁" : "🙈";
+  };
+});
+async function doLogin(e){
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const msg = $("#msg-login"); msg.textContent = "Entrando…"; msg.className = "msg";
+  const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+  try{
+    const data = await apiWorker(CFG.WORKER_AUTH, "/auth/login", {
+      auth: false,
+      body: { username: fd.get("username"), password: fd.get("password") },
+    });
+    state.token = data.token;
+    localStorage.setItem("cf_token", data.token);
+    cache.clearSession();
+    const p = decodeJwt(data.token);
+    state.userId = Number(p?.sub ?? p?.userId ?? p?.user_id);
+    if(!Number.isInteger(state.userId)) throw new Error("Token inválido");
+    await bootApp();
+  }catch(err){
+    msg.textContent = err.message; msg.className = "msg error"; btn.disabled = false;
+  }
+}
+async function doRegister(e){
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const msg = $("#msg-register");
+  if(fd.get("password") !== fd.get("password2")){
+    msg.textContent = "Las contraseñas no coinciden"; msg.className = "msg error"; return;
+  }
+  msg.textContent = "Creando cuenta…"; msg.className = "msg";
+  const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+  try{
+    const data = await apiWorker(CFG.WORKER_AUTH, "/auth/register", {
+      auth: false,
+      body: { username: fd.get("username"), password: fd.get("password"), phone: fd.get("phone") },
+    });
+    state.token = data.token;
+    localStorage.setItem("cf_token", data.token);
+    cache.clearSession();
+    state.userId = Number(data.user?.id);
+    await bootApp();
+  }catch(err){
+    msg.textContent = err.message; msg.className = "msg error"; btn.disabled = false;
+  }
+}
+function logout(){
+  localStorage.removeItem("cf_token");
+  cache.clearSession();
+  state.token = ""; state.userId = null; state.user = null;
+  state.playsHoy = 0;
+  hide($("#app")); show($("#auth-screen"));
+}
+
+/* ===== DADOS 3D ===== */
+const ROTACIONES = {
+  1: { x: 0,   y: 0 },
+  2: { x: 90,  y: 0 },
+  3: { x: 0,   y: -90 },
+  4: { x: 0,   y: 90 },
+  5: { x: -90, y: 0 },
+  6: { x: 0,   y: 180 },
+};
+
+function setDado(el, valor, conAnimacion = true) {
+  const r = ROTACIONES[valor] || ROTACIONES[1];
+  const extraX = conAnimacion ? 360 * (Math.floor(Math.random() * 2) + 1) : 0;
+  const extraY = conAnimacion ? 360 * (Math.floor(Math.random() * 2) + 1) : 0;
+  const extraZ = conAnimacion ? (Math.random() * 20 - 10) : 0;
+  if (conAnimacion) {
+    el.style.transition = "transform .9s cubic-bezier(.2,.9,.3,1.15)";
+  } else {
+    el.style.transition = "none";
+  }
+  el.style.transform = `rotateX(${r.x - extraX}deg) rotateY(${r.y - extraY}deg) rotateZ(${extraZ}deg)`;
+}
+
+function seleccionarApuesta(code) {
+  if (state.rolling) return;
+  state.apuestaSel = code;
+  $$(".bet-btn").forEach(b => b.classList.toggle("selected", b.dataset.apuesta === code));
+  if (code === "exacto") {
+    show($("#exact-selector"));
+    if (!state.numeroExacto) state.numeroExacto = 7;
+    const btn = $(`.exact-btn[data-num="${state.numeroExacto}"]`);
+    if (btn) {
+      $$(".exact-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      const mult = state.dadosConfig?.apuestas?.exacto?.mults?.[state.numeroExacto] || "?";
+      $("#exacto-mult-display").textContent = `x${mult} · Suma ${state.numeroExacto}`;
+    }
+  } else {
+    hide($("#exact-selector"));
+  }
+  actualizarTirarBtn();
+  SoundLibrary.play("tap");
+}
+
+function actualizarTirarBtn() {
+  const btn = $("#btn-tirar");
+  if (!btn) return;
+  const ok = state.apuestaSel && (state.apuestaSel !== "exacto" || state.numeroExacto);
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+
+  const restPagadas = Math.max(0, Number(state.maxPlays || 0) - Number(state.playsHoy || 0));
+  const hayDisponible = restPagadas > 0;
+  const saldoSuficiente = (state.user?.tokens || 0) >= Number(state.dadosConfig?.costo || 0);
+
+  btn.disabled = !ok || state.rolling || !hayDisponible || !saldoSuficiente;
+  const txt = $("#btn-tirar .txt");
+  if (state.rolling) {
+    txt.textContent = "Tirando…";
+  } else if (!hayDisponible) {
+    txt.textContent = "Sin tiradas hoy";
+  } else if (!ok) {
+    txt.textContent = "Elige una apuesta para tirar";
+  } else if (!saldoSuficiente) {
+    txt.textContent = "Saldo insuficiente";
+  } else {
+    txt.textContent = `Tirar dados · ${fmt(state.dadosConfig?.costo || 0)} ${sym}`;
+  }
+}
+
+/* ===== TIRAR ===== */
+async function tirar() {
+  if (state.rolling) return;
+  if (!state.apuestaSel) return toast("Elige una apuesta", true);
+  if (state.apuestaSel === "exacto" && !state.numeroExacto) return toast("Elige un número", true);
+
+  const msg = $("#status-line");
+  state.rolling = true;
+  actualizarTirarBtn();
+
+  const die1 = $("#die1");
+  const die2 = $("#die2");
+
+  setDado(die1, Math.floor(Math.random() * 6) + 1, true);
+  setDado(die2, Math.floor(Math.random() * 6) + 1, true);
+  SoundLibrary.play("diceRoll");
+
+  let data = null, errorMsg = null;
+  try {
+    data = await apiWorker(CFG.WORKER_DADOS, "/minijuego/dados21/tirar", {
+      body: {
+        apuesta: state.apuestaSel,
+        numero: state.apuestaSel === "exacto" ? state.numeroExacto : null,
+      }
+    });
+  } catch(err) { errorMsg = err.message; }
+
+  await new Promise(r => setTimeout(r, 1500));
+
+  if (errorMsg) {
+    state.rolling = false;
+    actualizarTirarBtn();
+    msg.textContent = errorMsg;
+    msg.className = "status-line lose";
+    toast(errorMsg, true);
+    if (/saldo|gasto|límite|limite|diario/i.test(errorMsg)) {
+      await loadUserFromWorker(true);
+    }
+    return;
+  }
+
+  const [d1, d2] = data.dados || [1, 1];
+  setDado(die1, d1, true);
+  setDado(die2, d2, true);
+  const suma = data.suma || (d1 + d2);
+  const gana = Boolean(data.gana);
+  const premio = Number(data.premio || 0);
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+
+  const sumEl = $("#die-sum");
+  sumEl.textContent = `Suma: ${suma}`;
+  sumEl.classList.remove("win","lose");
+  if (gana) sumEl.classList.add("win");
+  else sumEl.classList.add("lose");
+
+  setBalance(Number(data.nuevoSaldo || 0));
+  if (typeof data.jugadasHoy === "number") state.playsHoy = data.jugadasHoy;
+  if (typeof data.max_plays_per_day === "number") state.maxPlays = data.max_plays_per_day;
+  actualizarPlaysUI();
+
+  if (gana) {
+    msg.textContent = `🎉 ¡Ganaste ${fmt(premio)} ${sym}!`;
+    msg.className = "status-line win";
+    SoundLibrary.play("win");
+    lanzarConfetti(60);
+  } else {
+    msg.textContent = "😓 No ganaste esta vez";
+    msg.className = "status-line lose";
+    SoundLibrary.play("lose");
+  }
+
+  state.history.unshift({ d1, d2, suma, gana, premio });
+  if (state.history.length > 5) state.history.pop();
+  renderHistory();
+
+  state.rolling = false;
+  actualizarTirarBtn();
+}
+
+function renderHistory() {
+  const el = $("#history-line");
+  if (!state.history.length) { el.innerHTML = ""; return; }
+  el.innerHTML = state.history.map(h => {
+    const cls = h.gana ? "h-win" : "h-lose";
+    return `<span class="${cls}">${h.d1}+${h.d2}=${h.suma}</span>`;
+  }).join(" · ");
+}
+
+/* ===== BOOT ===== */
+async function bootApp(){
+  hide($("#auth-screen")); show($("#app"));
+  if(!state.user) state.user = { id: state.userId, username: "Jugador", tokens: 0 };
+  const cu = cache.getAny(`user_${state.userId}`);
+  if(cu){ cu.tokens = parseNum(cu.tokens); state.user = cu; }
+  renderUser();
+
+  const cc = cache.getAny(`contadores_${state.userId}`);
+  if (cc) {
+    state.playsHoy = Number(cc.playsHoy || 0);
+    if (cc.maxPlays) state.maxPlays = Number(cc.maxPlays);
+  }
+  actualizarPlaysUI();
+
+  await Promise.all([
+    loadBranding(),
+    loadUserFromWorker(false),
+    loadDadosConfig(),
+  ]);
+
+  if(!state.economy || !state.economy.token_symbol || state.economy.token_symbol === "—"){
+    await loadEconomy(true);
+  }
+
+  applyEconomy();
+  aplicarConfigUI();
+  actualizarPlaysUI();
+  renderHistory();
+  actualizarTirarBtn();
+}
+
+/* ===== MUTE ===== */
+function actualizarBotonMute(){
+  const btn = $("#nav-mute");
+  if(!btn) return;
+  if(SoundLibrary.isMuted()){ btn.textContent = "🔇"; btn.classList.add("muted"); }
+  else { btn.textContent = "🔊"; btn.classList.remove("muted"); }
+}
+$("#nav-mute").onclick = () => {
+  SoundLibrary.setMuted(!SoundLibrary.isMuted());
+  actualizarBotonMute();
+};
+actualizarBotonMute();
+
+/* ===== EVENTOS ===== */
+$$(".tab").forEach(t => t.onclick = () => setAuthTab(t.dataset.tab));
+$("#form-login").onsubmit = doLogin;
+$("#form-register").onsubmit = doRegister;
+$("#nav-logout").onclick = logout;
+$("#btn-user-chip").onclick = () => window.location.reload();
+
+$$(".bet-btn").forEach(btn => {
+  btn.onclick = () => seleccionarApuesta(btn.dataset.apuesta);
+});
+
+$("#btn-tirar").onclick = (e) => withLoading(e.currentTarget, tirar);
+
+/* ===== INIT ===== */
+(async function init(){
+  await loadBranding();
+  if(!state.token) return;
+  if(isJwtExpired(state.token)){ logout(); return; }
+  const p = decodeJwt(state.token);
+  state.userId = Number(p?.sub ?? p?.userId ?? p?.user_id);
+  if(Number.isInteger(state.userId)) await bootApp();
+  else logout();
+})();
+</script>
+</body>
+</html>

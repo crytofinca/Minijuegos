@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#120a24" />
+<title>CryptoFinca · Carta Alta</title>
+<style>
+  :root{
+    --bg:#090711; --bg-2:#0f0b1d; --panel:#151028; --panel-2:#0c0918; --panel-3:#1e1738;
+    --sb-purple:#3b1678; --sb-purple-2:#5b21b6; --sb-accent:#a855f7; --sb-accent-2:#9333ea;
+    --border:#281e47; --border-2:#3b2c66;
+    --text:#f3efff; --muted:#9c8ec2; --muted-2:#6c5e91;
+    --gold:#f5b727; --gold-2:#d99b16; --purple-bright:#c084fc; --green:#22c55e;
+    --red:#ef4444; --blue:#38bdf8; --warn:#f59e0b;
+    --radius:12px; --radius-sm:8px; --radius-lg:16px;
+    --shadow:0 10px 30px rgba(0,0,0,.55);
+    --safe-top:env(safe-area-inset-top,0px);
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+    --card-w:58px; --card-h:82px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;
+    height:100%;overflow:hidden}
+  body{-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font-family:inherit;font-size:16px}
+  a{color:var(--gold);text-decoration:none}
+  .hidden{display:none !important}
+
+  /* AUTH */
+  #auth-screen{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;
+    padding:20px calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+    background:
+      radial-gradient(900px 420px at 50% -8%,rgba(168,85,247,.2),transparent 62%),
+      radial-gradient(700px 360px at 85% 15%,rgba(245,183,39,.11),transparent 60%),
+      var(--bg)}
+  .auth-card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--border-2);
+    border-radius:var(--radius-lg);padding:24px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .auth-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
+    background:linear-gradient(90deg,var(--sb-accent),var(--gold))}
+  .auth-logo{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:6px}
+  .auth-logo .dot{width:10px;height:10px;border-radius:50%;background:var(--purple-bright);box-shadow:0 0 14px var(--sb-accent)}
+  .auth-logo span{font-weight:900;font-size:15px;letter-spacing:.4px;text-transform:uppercase;color:var(--purple-bright)}
+  .auth-title{text-align:center;font-size:24px;font-weight:900;margin:6px 0 4px;letter-spacing:-.4px}
+  .auth-sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 18px}
+  .tabs{display:flex;gap:4px;margin-bottom:16px;background:var(--panel-2);padding:4px;border-radius:10px;border:1px solid var(--border)}
+  .tab{flex:1;padding:10px;border-radius:7px;color:var(--muted);font-weight:800;font-size:13px;transition:.18s}
+  .tab.active{background:linear-gradient(180deg,var(--sb-purple-2),var(--sb-purple));
+    color:#fff;box-shadow:0 2px 10px rgba(168,85,247,.22)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700}
+  .field input,.field select,.field textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);
+    background:var(--panel-2);color:var(--text);outline:none;transition:.18s}
+  .field input:focus,.field textarea:focus{border-color:var(--sb-accent);background:var(--panel-3)}
+  .pw-wrap{position:relative}
+  .pw-wrap input{padding-right:46px}
+  .pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    width:36px;height:36px;border-radius:8px;display:grid;place-items:center;
+    background:transparent;color:var(--muted);font-size:16px}
+  .pw-toggle:active{background:var(--panel-3)}
+  .btn{width:100%;padding:12px 14px;border-radius:10px;font-weight:900;font-size:13.5px;
+    background:linear-gradient(180deg,var(--gold),var(--gold-2));color:#140f00;
+    transition:.15s;border:1px solid rgba(245,183,39,.45);letter-spacing:.2px;
+    position:relative;overflow:hidden}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.loading{color:transparent !important;pointer-events:none}
+  .btn.loading::after{
+    content:"";position:absolute;top:50%;left:50%;
+    width:16px;height:16px;margin:-8px 0 0 -8px;
+    border:2px solid rgba(0,0,0,.2);border-top-color:rgba(0,0,0,.7);
+    border-radius:50%;animation:btnSpin .7s linear infinite;
+  }
+  .btn.loading.light::after{border-color:rgba(255,255,255,.25);border-top-color:#fff}
+  @keyframes btnSpin{to{transform:rotate(360deg)}}
+  .btn-secondary{background:var(--panel-3);color:var(--text);border:1px solid var(--border-2)}
+  .btn-purple{background:linear-gradient(180deg,#a855f7,#7e22ce);color:#fff;border:1px solid rgba(192,132,252,.45)}
+  .btn-green{background:linear-gradient(180deg,#22c55e,#16a34a);color:#fff;border:1px solid rgba(74,222,128,.45);box-shadow:0 4px 12px rgba(34,197,94,.3)}
+  .btn-green:active{transform:scale(.98);background:linear-gradient(180deg,#16a34a,#15803d)}
+  .btn-gold{background:linear-gradient(180deg,#f5b727,#d99b16);color:#140f00;border:1px solid rgba(245,183,39,.55);box-shadow:0 4px 14px rgba(245,183,39,.3)}
+  .btn-gold:active{transform:scale(.98)}
+  .btn-red{background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;border:1px solid rgba(239,68,68,.5)}
+  .btn-sm{padding:9px 12px;font-size:12px;width:auto;border-radius:8px}
+  .msg{margin-top:8px;font-size:12.5px;text-align:center;min-height:16px;line-height:1.35}
+  .msg.error{color:#fca5a5}
+  .msg.ok{color:#d8b4fe}
+
+  /* APP SHELL */
+  #app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:calc(5px + var(--safe-top)) 10px 5px;
+    background:linear-gradient(90deg,#240d4d 0%,#140d29 55%,#0c0918 100%);
+    border-bottom:2px solid var(--sb-purple-2);
+    flex-shrink:0;min-height:46px}
+  .brand-left{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .brand-badge{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--sb-accent),var(--sb-purple-2));color:#fff;font-weight:900;
+    font-size:13px;flex-shrink:0;box-shadow:0 2px 8px rgba(168,85,247,.32)}
+  .brand-center{flex:1;text-align:center;min-width:0;padding:0 4px}
+  .brand-name{font-weight:900;font-size:12.5px;letter-spacing:.2px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;color:#fff;display:block}
+  .user-info{display:flex;align-items:center;gap:4px;flex-shrink:0}
+  .user-chip{display:flex;align-items:center;gap:4px;background:var(--panel-2);
+    border:1px solid var(--border-2);border-radius:8px;padding:2px 6px}
+  .avatar{width:20px;height:20px;border-radius:5px;
+    background:linear-gradient(135deg,var(--gold),var(--gold-2));display:grid;place-items:center;
+    font-weight:900;color:#140f00;font-size:9px;flex-shrink:0}
+  .user-meta .uname{font-weight:700;font-size:9px;color:var(--muted);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;max-width:52px}
+  .balance-pill{background:rgba(168,85,247,.15);border:1px solid rgba(192,132,252,.3);
+    padding:3px 7px;border-radius:7px;display:flex;align-items:center;gap:3px;flex-shrink:0}
+  .balance-pill span{font-weight:900;font-size:11.5px;color:var(--purple-bright);white-space:nowrap}
+  .balance-pill .sym{font-size:9px;color:var(--gold)}
+  .logout-top-btn,.mute-top-btn{display:inline-flex;align-items:center;justify-content:center;
+    padding:5px 6px;border-radius:7px;background:rgba(255,255,255,.06);
+    border:1px solid var(--border-2);color:var(--muted);font-size:12px;flex-shrink:0}
+  .mute-top-btn.muted{color:#fca5a5;border-color:rgba(239,68,68,.4)}
+
+  main.content{width:100%;max-width:760px;margin:0 auto;flex:1;min-width:0;
+    padding:6px 8px 6px;overflow:hidden;display:flex;flex-direction:column}
+
+  #screen-cartaalta{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;overflow:hidden;position:relative}
+
+  /* CABECERA DE MESA */
+  .table-head{
+    display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:3px;flex-shrink:0;
+    background:var(--panel-2);border:1px solid var(--border);border-radius:9px;
+    padding:5px 6px;font-size:11px;
+  }
+  .th-cell{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+  .th-cell .lbl{font-size:8.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.2px;white-space:nowrap}
+  .th-cell .val{font-size:12px;font-weight:900;color:var(--purple-bright);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .th-cell .val.gold{color:var(--gold)}
+  .th-cell .val.green{color:var(--green)}
+  .th-cell .val.red{color:#fca5a5}
+  .th-cell .val.low{color:var(--warn)}
+  .th-cell .val.zero{color:#fca5a5}
+
+  .status-line{
+    text-align:center;font-size:11px;color:var(--muted);font-weight:700;flex-shrink:0;
+    min-height:16px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .status-line.think{color:var(--purple-bright);animation:thinkPulse 1s ease-in-out infinite}
+  @keyframes thinkPulse{0%,100%{opacity:.6}50%{opacity:1}}
+
+  /* MARCADOR */
+  .scoreboard{
+    display:flex;justify-content:center;align-items:center;gap:10px;flex-shrink:0;
+    padding:4px 6px;background:var(--panel-2);border:1px solid var(--border);border-radius:9px;
+  }
+  .score-side{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800}
+  .score-side .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+  .score-side.you .dot{background:var(--green);box-shadow:0 0 6px var(--green)}
+  .score-side.rival .dot{background:var(--red);box-shadow:0 0 6px var(--red)}
+  .score-num{font-size:16px;font-weight:900;color:var(--gold);min-width:18px;text-align:center}
+  .score-vs{font-size:10px;color:var(--muted-2);font-weight:800}
+  .score-target{font-size:9px;color:var(--muted);font-weight:700;text-align:center;line-height:1.2}
+
+  /* TABLERO */
+  .table-board{
+    flex:1;min-height:0;display:flex;flex-direction:column;
+    position:relative;padding:2px 0;gap:4px;overflow:hidden;
+  }
+
+  /* ZONA DE BATALLAS EN EL CENTRO */
+  .battle-zone{
+    display:flex;gap:8px;justify-content:center;align-items:center;
+    flex-wrap:wrap;padding:6px 4px;min-height:0;
+    flex:1;align-content:center;
+  }
+  .battle-pair{
+    display:flex;gap:4px;align-items:center;
+    padding:4px;border-radius:10px;
+    background:rgba(168,85,247,.06);border:1px solid var(--border);
+  }
+  .battle-pair.resolved.win{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.08)}
+  .battle-pair.resolved.lose{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.06)}
+  .battle-pair .vs{font-size:9px;color:var(--muted-2);font-weight:900}
+  .battle-pair .playing-card{width:44px;height:62px}
+  .battle-pair .pc-corner .pc-num{font-size:9px}
+  .battle-pair .pc-suit-big{font-size:16px}
+
+  /* ZONA DE MANO DEL USUARIO */
+  .user-hand{
+    display:flex;gap:6px;justify-content:center;align-items:center;
+    flex-wrap:wrap;padding:4px;flex-shrink:0;
+    min-height:90px;
+  }
+
+  /* CARTAS */
+  .playing-card{
+    width:var(--card-w);height:var(--card-h);border-radius:8px;position:relative;
+    box-shadow:0 4px 12px rgba(0,0,0,.55), 0 1px 0 rgba(255,255,255,.1) inset;
+    transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .2s;
+    user-select:none;flex-shrink:0;overflow:hidden;
+    transform-style:preserve-3d;
+    perspective:800px;
+  }
+  .playing-card.clickable{cursor:pointer}
+  .playing-card.clickable:active{transform:scale(.95)}
+  .playing-card.clickable:hover{transform:translateY(-3px) scale(1.04)}
+
+  .pc-back{
+    position:absolute;inset:0;border-radius:8px;
+    background:
+      repeating-linear-gradient(45deg,rgba(168,85,247,.08) 0 4px,transparent 4px 8px),
+      linear-gradient(135deg,#3b1678 0%,#1e1738 55%,#0c0918 100%);
+    border:1.5px solid var(--border-2);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--purple-bright);font-size:16px;font-weight:900;
+    text-shadow:0 0 10px rgba(168,85,247,.7);
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    transform:rotateY(0deg);
+    transition:transform .55s cubic-bezier(.3,.9,.4,1.15);
+    z-index:2;
+  }
+  .pc-back::before{
+    content:"";position:absolute;inset:4px;border-radius:4px;
+    border:1px dashed rgba(192,132,252,.28);
+  }
+
+  .pc-front{
+    position:absolute;inset:0;border-radius:8px;
+    background:linear-gradient(160deg,#fffef8,#f0ead6);
+    color:#1a1a1a;
+    display:flex;flex-direction:column;justify-content:space-between;
+    padding:3px 4px;font-weight:900;line-height:1;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    transform:rotateY(180deg);
+    transition:transform .55s cubic-bezier(.3,.9,.4,1.15);
+    z-index:1;
+    box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.08), inset 0 0 20px rgba(245,183,39,.1);
+  }
+  .pc-front.negro{color:#0a0a0a}
+  .pc-front.rojo{color:#b91c1c}
+  .pc-corner{display:flex;flex-direction:column;align-items:center;font-size:10px;gap:0}
+  .pc-corner .pc-num{font-size:11px;letter-spacing:-.5px}
+  .pc-corner .pc-suit{font-size:9px;line-height:1}
+  .pc-corner.br{align-self:flex-end;transform:rotate(180deg)}
+  .pc-suit-big{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    font-size:22px;line-height:1;
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.15));
+  }
+
+  .playing-card.revealed .pc-back{transform:rotateY(180deg);z-index:1}
+  .playing-card.revealed .pc-front{transform:rotateY(0deg);z-index:2}
+
+  .playing-card.rival-card .pc-back{border-color:rgba(239,68,68,.5)}
+  .playing-card.user-card .pc-back{border-color:rgba(192,132,252,.5)}
+
+  .playing-card.winner{
+    box-shadow:0 0 0 3px var(--gold), 0 0 20px rgba(245,183,39,.7), 0 4px 12px rgba(0,0,0,.55);
+    transform:scale(1.06);
+  }
+  .playing-card.loser{opacity:.55;filter:grayscale(.3)}
+  .playing-card.disabled{opacity:.55;pointer-events:none}
+  .playing-card.used{opacity:.15;pointer-events:none;filter:grayscale(.6)}
+
+  .playing-card.deal-in{animation:dealIn .5s cubic-bezier(.2,.9,.3,1.1) backwards}
+  @keyframes dealIn{
+    0%{opacity:0;transform:translateY(-60px) scale(.5) rotate(-10deg)}
+    100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+  }
+
+  /* BARRA CONTROLES */
+  .control-bar{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:6px;flex-shrink:0;
+    padding:6px 0 calc(6px + var(--safe-bottom));
+    border-top:1px solid var(--border);background:var(--panel-2);
+    margin:0 -8px;padding-left:8px;padding-right:8px;
+  }
+  .control-bar .btn{padding:11px 4px;font-size:12px;border-radius:10px;
+    display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1}
+  .control-bar .btn .ico{font-size:16px;line-height:1}
+  .control-bar .btn .txt{font-size:10.5px;font-weight:800;letter-spacing:.2px}
+  .control-bar.single{grid-template-columns:1fr}
+  .control-bar.single .btn{padding:13px;flex-direction:row;justify-content:center;gap:6px}
+  .control-bar.single .btn .ico{font-size:16px}
+  .control-bar.single .btn .txt{font-size:14px}
+
+  /* LOADING */
+  .matchmaking-overlay{
+    position:absolute;inset:0;z-index:40;background:rgba(9,7,17,.94);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:var(--radius);
+  }
+  .mm-cards{position:relative;width:80px;height:106px}
+  .mm-card{
+    position:absolute;width:58px;height:82px;border-radius:8px;
+    background:linear-gradient(135deg,#3b1678,#1e1738 55%,#0c0918);
+    border:1.5px solid var(--border-2);
+    box-shadow:0 4px 12px rgba(0,0,0,.6);
+  }
+  .mm-card::before{content:"";position:absolute;inset:4px;border-radius:4px;border:1px dashed rgba(192,132,252,.25)}
+  .mm-card.c1{animation:mmShuffle 1.4s ease-in-out infinite;left:0;top:0}
+  .mm-card.c2{animation:mmShuffle2 1.4s ease-in-out infinite;left:0;top:0}
+  @keyframes mmShuffle{
+    0%,100%{transform:translate(0,0) rotate(-4deg)}
+    50%{transform:translate(6px,-6px) rotate(6deg)}
+  }
+  @keyframes mmShuffle2{
+    0%,100%{transform:translate(0,0) rotate(4deg)}
+    50%{transform:translate(-6px,6px) rotate(-6deg)}
+  }
+  .mm-text{font-size:16px;font-weight:900;color:var(--text);letter-spacing:.3px}
+  .mm-dots::after{content:"";animation:mmDots 1.4s steps(4,end) infinite}
+  @keyframes mmDots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}100%{content:""}}
+  .mm-sub{font-size:12px;color:var(--muted);text-align:center;max-width:240px;line-height:1.4}
+
+  /* MODALES */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;
+    z-index:60;padding:16px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .modal{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--border-2);
+    border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;
+    max-height:88dvh;overflow-y:auto;box-shadow:var(--shadow)}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;
+    padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:4px}
+  .modal-head h3{margin:0;font-size:16px;font-weight:900;color:var(--gold)}
+  .modal-x{width:30px;height:30px;border-radius:8px;background:var(--panel-2);border:1px solid var(--border);color:var(--muted);font-size:16px;flex-shrink:0}
+  .info-box{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;
+    font-size:13px;display:flex;flex-direction:column;gap:6px}
+  .info-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .info-row > span{color:var(--muted)}
+  .info-row > strong{text-align:right}
+
+  .toasts{position:fixed;bottom:calc(12px + var(--safe-bottom));left:50%;transform:translateX(-50%);
+    z-index:90;display:flex;flex-direction:column;gap:6px;width:calc(100% - 32px);max-width:360px;pointer-events:none}
+  .toast{background:var(--panel);border:1px solid var(--border-2);border-radius:10px;padding:10px 14px;
+    font-size:12.5px;font-weight:700;text-align:center;word-break:break-word;box-shadow:var(--shadow);
+    animation:toastIn .25s ease}
+  .toast.ok{border-color:rgba(168,85,247,.55);color:#e9d5ff}
+  .toast.err{border-color:rgba(239,68,68,.55);color:#fca5a5}
+  @keyframes toastIn{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+
+  .confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+  .confetti{position:absolute;width:8px;height:8px;opacity:0;
+    animation:confettiFall linear forwards}
+  @keyframes confettiFall{
+    0%{opacity:1;transform:translateY(-20px) rotate(0)}
+    100%{opacity:0;transform:translateY(100vh) rotate(720deg)}
+  }
+
+  @media(min-width:820px){
+    :root{--card-w:70px;--card-h:98px}
+    .topbar{padding:10px 24px}
+    main.content{padding:10px 20px}
+    .control-bar{margin:0 -20px;padding-left:20px;padding-right:20px}
+    .th-cell .lbl{font-size:9.5px}
+    .th-cell .val{font-size:13px}
+    .battle-pair .playing-card{width:56px;height:78px}
+    .battle-pair .pc-suit-big{font-size:20px}
+  }
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo"><span class="dot"></span><span id="brand-auth-name">CryptoFinca</span></div>
+    <h1 class="auth-title">Bienvenido</h1>
+    <p class="auth-sub">Ingresa o crea tu cuenta para jugar a Carta Alta</p>
+    <div class="tabs">
+      <button class="tab active" data-tab="login">Entrar</button>
+      <button class="tab" data-tab="register">Registrarme</button>
+    </div>
+
+    <form id="form-login">
+      <div class="field"><label>Usuario</label><input name="username" autocomplete="username" required /></div>
+      <div class="field">
+        <label>Contraseña</label>
+        <div class="pw-wrap">
+          <input name="password" type="password" autocomplete="current-password" required />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <button class="btn" type="submit">Iniciar sesión</button>
+      <div class="msg" id="msg-login"></div>
+    </form>
+
+    <form id="form-register" class="hidden">
+      <div class="field"><label>Usuario (≥3 caracteres)</label><input name="username" autocomplete="username" required /></div>
+      <div class="field">
+        <label>Contraseña (≥6 caracteres)</label>
+        <div class="pw-wrap">
+          <input name="password" type="password" autocomplete="new-password" required minlength="6" />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Repetir contraseña</label>
+        <div class="pw-wrap">
+          <input name="password2" type="password" autocomplete="new-password" required minlength="6" />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <div class="field"><label>Teléfono (obligatorio)</label><input name="phone" type="tel" placeholder="+53 5XXXXXXX" required /></div>
+      <button class="btn" type="submit">Crear cuenta</button>
+      <div class="msg" id="msg-register"></div>
+    </form>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand-left">
+      <img id="brand-logo" class="hidden" alt="" />
+      <span id="brand-badge" class="brand-badge">🃏</span>
+    </div>
+    <div class="brand-center"><span id="brand-name" class="brand-name">Carta Alta</span></div>
+    <div class="user-info">
+      <button class="user-chip" id="btn-user-chip">
+        <div class="avatar" id="avatar">?</div>
+        <div class="user-meta"><span class="uname" id="top-username">—</span></div>
+      </button>
+      <div class="balance-pill">
+        <span id="top-balance">0</span>
+        <span class="sym" id="top-sym">—</span>
+      </div>
+      <button type="button" class="mute-top-btn" id="nav-mute" title="Silenciar">🔊</button>
+      <button type="button" class="logout-top-btn" id="nav-logout" title="Cerrar sesión">🚪</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <section id="screen-cartaalta">
+
+      <div class="table-head">
+        <div class="th-cell">
+          <span class="lbl">Batalla</span>
+          <span class="val" id="th-battle">— / —</span>
+        </div>
+        <div class="th-cell">
+          <span class="lbl">Apuesta</span>
+          <span class="val gold" id="th-bet">—</span>
+        </div>
+        <div class="th-cell">
+          <span class="lbl">Bote</span>
+          <span class="val green" id="th-pot">—</span>
+        </div>
+        <div class="th-cell">
+          <span class="lbl">Hoy</span>
+          <span class="val" id="th-plays">— / —</span>
+        </div>
+      </div>
+
+      <div class="scoreboard" id="scoreboard">
+        <div class="score-side you">
+          <span class="dot"></span><span>Tú</span>
+          <span class="score-num" id="score-you">0</span>
+        </div>
+        <div class="score-vs">VS</div>
+        <div class="score-side rival">
+          <span class="score-num" id="score-rival">0</span>
+          <span>Rival</span><span class="dot"></span>
+        </div>
+        <div class="score-target" id="score-target">Mejor de 3</div>
+      </div>
+
+      <div class="status-line" id="status-line">Pulsa <b>Jugar</b> para empezar</div>
+
+      <div class="table-board">
+        <div class="battle-zone" id="battle-zone"></div>
+        <div class="user-hand" id="user-hand"></div>
+
+        <div class="matchmaking-overlay hidden" id="matchmaking-overlay">
+          <div class="mm-cards">
+            <div class="mm-card c1"></div>
+            <div class="mm-card c2"></div>
+          </div>
+          <div class="mm-text">Buscando rival<span class="mm-dots"></span></div>
+          <div class="mm-sub">Emparejándote con un jugador de tu nivel</div>
+        </div>
+      </div>
+
+      <div class="msg" id="msg-cartaalta"></div>
+
+      <div class="control-bar single" id="control-bar">
+        <button class="btn btn-gold" id="btn-jugar">
+          <span class="ico">🎫</span><span class="txt">Jugar partida</span>
+        </button>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<!-- MODAL RESULTADO -->
+<div class="modal-backdrop hidden" id="modal-resultado">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="resultado-title">Resultado</h3>
+      <button class="modal-x" data-close>×</button>
+    </div>
+    <div class="info-box" id="resultado-body"></div>
+    <button class="btn btn-gold" id="btn-resultado-nueva">Jugar otra vez</button>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<div class="confetti-layer" id="confetti-layer"></div>
+
+<script>
+const CFG = {
+  WORKER_AUTH: "https://registro.crytofinca.workers.dev",
+  WORKER_ALTA: "https://cartaalta.crytofinca.workers.dev",
+};
+
+const TTL = { STATIC: 24*3600*1000, USER: 15*60*1000 };
+
+const cache = {
+  get(key, ttl = TTL.USER) {
+    try {
+      const raw = localStorage.getItem("cfca_" + key);
+      if (!raw) return null;
+      const { d, t } = JSON.parse(raw);
+      return (Date.now() - t <= ttl) ? d : null;
+    } catch { return null; }
+  },
+  getAny(key) {
+    try { return JSON.parse(localStorage.getItem("cfca_" + key) || "null")?.d ?? null; }
+    catch { return null; }
+  },
+  set(key, d) { try { localStorage.setItem("cfca_" + key, JSON.stringify({ d, t: Date.now() })); } catch {} },
+  remove(key) { try { localStorage.removeItem("cfca_" + key); } catch {} },
+  clearSession() {
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith("cfca_user_") || k.startsWith("cfca_ronda_") || k.startsWith("cfca_contadores_"))
+        localStorage.removeItem(k);
+    });
+  },
+};
+
+const state = {
+  token: localStorage.getItem("cf_token") || "",
+  userId: null,
+  user: null,
+  economy: null,
+  branding: null,
+  config: null,
+  rondaId: null,
+  playsHoy: 0,
+  maxPlays: 20,
+  batallasTotales: 3,
+  batallasParaGanar: 2,
+  apuestaActual: 0,
+  boteTotal: 0,
+  secuenciaUsuario: [],
+  batallasReveladas: null,
+  rondasGanadasUsuario: 0,
+  rondasGanadasRival: 0,
+  finalizado: false,
+  jugandoCarta: false,
+  revelando: false,
+};
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const show = el => el?.classList.remove("hidden");
+const hide = el => el?.classList.add("hidden");
+
+function parseNum(v){
+  if(typeof v === "number") return Number.isFinite(v) ? v : 0;
+  if(v === null || v === undefined) return 0;
+  const n = Number(String(v).trim().replace(",", "."));
+  return Number.isFinite(n) ? n : 0;
+}
+function fmt(n){
+  const num = parseNum(n);
+  return num.toLocaleString("es-ES", { maximumFractionDigits: 2 });
+}
+
+function toast(msg, err=false){
+  const el = document.createElement("div");
+  el.className = "toast " + (err ? "err" : "ok");
+  el.textContent = msg;
+  $("#toasts").appendChild(el);
+  setTimeout(()=>el.remove(), 2600);
+}
+function decodeJwt(t){
+  try{
+    const p = t.split(".")[1];
+    return JSON.parse(atob((p + "=".repeat((4-(p.length%4))%4)).replace(/-/g,"+").replace(/_/g,"/")));
+  }catch{ return null; }
+}
+function isJwtExpired(t){
+  const p = decodeJwt(t);
+  return !p || Boolean(p.exp && Date.now() >= Number(p.exp)*1000);
+}
+
+/* ===== LOADING SOLO PARA BOTONES DE BARRA ===== */
+function setBtnLoading(btn, loading){
+  if(!btn) return;
+  if(loading){
+    btn.classList.add("loading");
+    btn.disabled = true;
+  } else {
+    btn.classList.remove("loading");
+    btn.disabled = false;
+  }
+}
+async function withLoading(btn, fn){
+  if(btn && btn.dataset.loading === "1") return;
+  if(btn) btn.dataset.loading = "1";
+  setBtnLoading(btn, true);
+  try { await fn(); }
+  finally {
+    if(btn) btn.dataset.loading = "0";
+    setBtnLoading(btn, false);
+  }
+}
+
+/* ===== SOUND ===== */
+const SoundLibrary = (() => {
+  let audioCtx = null, masterGain = null;
+  let muted = localStorage.getItem("cfca_muted") === "1";
+  function init() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = muted ? 0 : 1;
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function playOsc(freq, type, startTime, duration, gainValue = 0.2, freqEnd = null) {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, startTime);
+    if (freqEnd !== null) o.frequency.exponentialRampToValueAtTime(Math.max(1, freqEnd), startTime + duration);
+    g.gain.setValueAtTime(0, startTime);
+    g.gain.linearRampToValueAtTime(gainValue, startTime + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    o.connect(g); g.connect(masterGain);
+    o.start(startTime); o.stop(startTime + duration + 0.02);
+  }
+  const sounds = {
+    tap(){ const n=audioCtx.currentTime; playOsc(1400,"sine",n,0.04,0.06,1000); },
+    card(){ const n=audioCtx.currentTime; playOsc(600,"triangle",n,0.08,0.14,900); playOsc(300,"sine",n+0.04,0.06,0.08); },
+    flip(){ const n=audioCtx.currentTime; playOsc(700,"triangle",n,0.08,0.12,1100); },
+    win(){ const n=audioCtx.currentTime; [523.25,659.25,783.99,1046.5].forEach((f,i)=>playOsc(f,"sine",n+i*0.08,0.18,0.15)); },
+    lose(){ const n=audioCtx.currentTime; playOsc(440,"triangle",n,0.15,0.1); playOsc(370,"triangle",n+0.12,0.15,0.09); playOsc(311,"triangle",n+0.24,0.2,0.08,260); },
+  };
+  function play(name){ try{ init(); const fn=sounds[name]; if(fn) fn(); }catch(e){} }
+  function setMuted(val){ muted=Boolean(val); localStorage.setItem("cfca_muted", muted?"1":"0"); if(masterGain) masterGain.gain.value=muted?0:1; }
+  function isMuted(){ return muted; }
+  return { play, setMuted, isMuted };
+})();
+
+function lanzarConfetti(count = 50) {
+  const layer = $("#confetti-layer");
+  const colors = ["#f5b727", "#a855f7", "#22c55e", "#38bdf8", "#c084fc", "#fbbf24"];
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "%";
+    c.style.top = "-10px";
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.borderRadius = Math.random() < 0.5 ? "50%" : "2px";
+    c.style.width = (6 + Math.random() * 8) + "px";
+    c.style.height = (6 + Math.random() * 8) + "px";
+    const dur = 1.8 + Math.random() * 1.4;
+    c.style.animationDuration = dur + "s";
+    c.style.animationDelay = (Math.random() * 0.4) + "s";
+    layer.appendChild(c);
+    setTimeout(() => c.remove(), (dur + 0.6) * 1000);
+  }
+}
+
+/* ===== API ===== */
+async function apiWorker(base, path, { method="POST", body=null, auth=true }={}){
+  const headers = { "Content-Type": "application/json" };
+  if(auth && state.token) headers["Authorization"] = "Bearer " + state.token;
+  const res = await fetch(base + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok || data.ok === false){
+    throw new Error(data.error || data.message || data.detail || `HTTP ${res.status}`);
+  }
+  return data;
+}
+
+/* ===== BALANCE ===== */
+function setBalance(val){
+  const num = parseNum(val);
+  if(!state.user) state.user = { id: state.userId, username: "Jugador", tokens: num };
+  else state.user.tokens = num;
+  renderUser();
+}
+
+/* ===== BRANDING ===== */
+async function loadBranding(force=false){
+  const c = !force && cache.get("branding", TTL.STATIC);
+  if(c){ state.branding = c; applyBranding(); return; }
+  try{
+    const data = await apiWorker(CFG.WORKER_ALTA, "/branding", { method: "GET", auth: false });
+    state.branding = data.branding || null;
+    cache.set("branding", state.branding);
+  }catch(e){
+    state.branding = cache.getAny("branding") || null;
+  }
+  applyBranding();
+}
+function applyBranding(){
+  const b = state.branding || {};
+  const name = b.casino_name || "CryptoFinca";
+  document.title = `${name} · Carta Alta`;
+  $("#brand-name").textContent = "Carta Alta";
+  $("#brand-auth-name").textContent = name;
+  if(b.logo_url){ const img = $("#brand-logo"); img.src = b.logo_url; show(img); hide($("#brand-badge")); }
+}
+
+/* ===== CONFIG ===== */
+async function loadConfig(force=false){
+  const c = !force && cache.get("config", TTL.STATIC);
+  if(c){ state.config = c; applyConfig(); return; }
+  try{
+    const data = await apiWorker(CFG.WORKER_ALTA, "/minijuego/carta_alta/config", { method: "GET", auth: false });
+    state.config = data.config || null;
+    cache.set("config", state.config);
+  }catch(e){
+    state.config = cache.getAny("config") || null;
+  }
+  applyConfig();
+}
+function applyConfig(){
+  if(state.config){
+    state.maxPlays = Number(state.config.max_plays_per_day || 20);
+    state.batallasTotales = Number(state.config.batallas || 3);
+    state.batallasParaGanar = Number(state.config.batallas_para_ganar || 2);
+  }
+  actualizarPlaysUI();
+  renderControlBar();
+}
+
+/* ===== USER ===== */
+async function loadUser(force=false){
+  if(!state.userId) return;
+  const key = `user_${state.userId}`;
+  if(!force){
+    const c = cache.get(key, TTL.USER);
+    if(c){ state.user = { ...c, tokens: parseNum(c.tokens) }; renderUser(); return; }
+  }
+  try{
+    const data = await apiWorker(CFG.WORKER_ALTA, "/user/me", { method: "GET" });
+    if(data.user){
+      state.user = {
+        id: data.user.id,
+        username: data.user.username,
+        tokens: parseNum(data.user.tokens),
+      };
+      state.economy = {
+        token_name: (data.user.token_name && String(data.user.token_name).trim()) || state.economy?.token_name || "Tokens",
+        token_symbol: (data.user.token_symbol && String(data.user.token_symbol).trim()) || state.economy?.token_symbol || "—",
+      };
+      cache.set("economy", state.economy);
+      cache.set(key, state.user);
+      if (typeof data.jugadasHoy === "number") state.playsHoy = data.jugadasHoy;
+      if (typeof data.max_plays_per_day === "number") state.maxPlays = data.max_plays_per_day;
+      applyEconomy();
+      renderUser();
+      return;
+    }
+  }catch(e){ console.warn("[loadUser] falló:", e.message); }
+  const fb = cache.getAny(key);
+  if(fb){ state.user = { ...fb, tokens: parseNum(fb.tokens) }; renderUser(); }
+}
+
+function renderUser(){
+  if(!state.user) state.user = { id: state.userId, username: "Jugador", tokens: 0 };
+  $("#top-username").textContent = state.user.username || "Jugador";
+  $("#avatar").textContent = (state.user.username || "?").slice(0,1).toUpperCase();
+  $("#top-balance").textContent = fmt(state.user.tokens);
+}
+
+function applyEconomy(){
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+  $$(".sym").forEach(el => el.textContent = sym);
+  $("#top-sym").textContent = sym;
+  renderControlBar();
+}
+
+/* ===== CONTADORES ===== */
+function actualizarPlaysUI() {
+  const el = $("#th-plays");
+  const usadas = Math.min(state.maxPlays, Math.max(0, Number(state.playsHoy || 0)));
+  const restantes = Math.max(0, state.maxPlays - usadas);
+  el.textContent = `${usadas} / ${state.maxPlays}`;
+  el.classList.remove("low", "zero");
+  if (restantes === 0) el.classList.add("zero");
+  else if (restantes <= 2) el.classList.add("low");
+}
+
+/* ===== AUTH ===== */
+function setAuthTab(tab){
+  $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
+  $("#form-login").classList.toggle("hidden", tab !== "login");
+  $("#form-register").classList.toggle("hidden", tab !== "register");
+}
+$$("[data-pw-toggle]").forEach(btn => {
+  btn.onclick = () => {
+    const inp = btn.previousElementSibling;
+    inp.type = inp.type === "password" ? "text" : "password";
+    btn.textContent = inp.type === "password" ? "👁" : "🙈";
+  };
+});
+async function doLogin(e){
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const msg = $("#msg-login"); msg.textContent = "Entrando…"; msg.className = "msg";
+  const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+  try{
+    const data = await apiWorker(CFG.WORKER_AUTH, "/auth/login", {
+      auth: false,
+      body: { username: fd.get("username"), password: fd.get("password") },
+    });
+    state.token = data.token;
+    localStorage.setItem("cf_token", data.token);
+    cache.clearSession();
+    const p = decodeJwt(data.token);
+    state.userId = Number(p?.sub ?? p?.userId ?? p?.user_id);
+    if(!Number.isInteger(state.userId)) throw new Error("Token inválido");
+    await bootApp();
+  }catch(err){
+    msg.textContent = err.message; msg.className = "msg error"; btn.disabled = false;
+  }
+}
+async function doRegister(e){
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const msg = $("#msg-register");
+  if(fd.get("password") !== fd.get("password2")){
+    msg.textContent = "Las contraseñas no coinciden"; msg.className = "msg error"; return;
+  }
+  msg.textContent = "Creando cuenta…"; msg.className = "msg";
+  const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+  try{
+    const data = await apiWorker(CFG.WORKER_AUTH, "/auth/register", {
+      auth: false,
+      body: { username: fd.get("username"), password: fd.get("password"), phone: fd.get("phone") },
+    });
+    state.token = data.token;
+    localStorage.setItem("cf_token", data.token);
+    cache.clearSession();
+    state.userId = Number(data.user?.id);
+    await bootApp();
+  }catch(err){
+    msg.textContent = err.message; msg.className = "msg error"; btn.disabled = false;
+  }
+}
+function logout(){
+  localStorage.removeItem("cf_token");
+  cache.clearSession();
+  state.token = ""; state.userId = null; state.user = null;
+  state.rondaId = null; state.playsHoy = 0;
+  state.finalizado = false;
+  state.jugandoCarta = false;
+  state.revelando = false;
+  state.secuenciaUsuario = [];
+  state.batallasReveladas = null;
+  hide($("#app")); show($("#auth-screen"));
+}
+
+/* ===== RENDER CARTA ===== */
+function renderCarta(c, opts = {}) {
+  const { revealed = false, isUser = false, isRival = false, extraClass = "", anim = null, onClick = null } = opts;
+  const div = document.createElement("div");
+  div.className = "playing-card";
+  if (revealed) div.classList.add("revealed");
+  if (isUser) div.classList.add("user-card");
+  if (isRival) div.classList.add("rival-card");
+  if (extraClass) div.classList.add(...extraClass.split(" "));
+  if (anim) div.classList.add(anim);
+
+  const nombre = revealed && c ? (c.nombre || c.valor || "?") : "?";
+  const emoji = revealed && c ? (c.emoji || "") : "";
+  const colorClass = (revealed && c && c.color === "rojo") ? "rojo" : "negro";
+
+  div.innerHTML = `
+    <div class="pc-back">🂠</div>
+    <div class="pc-front ${colorClass}">
+      <div class="pc-corner tl">
+        <span class="pc-num">${nombre}</span>
+        <span class="pc-suit">${emoji}</span>
+      </div>
+      <div class="pc-suit-big">${emoji}</div>
+      <div class="pc-corner br">
+        <span class="pc-num">${nombre}</span>
+        <span class="pc-suit">${emoji}</span>
+      </div>
+    </div>
+  `;
+  if (onClick) div.onclick = onClick;
+  return div;
+}
+
+/* ===== RENDER ZONA DE BATALLAS ===== */
+function renderBattleZone() {
+  const zone = $("#battle-zone");
+  zone.innerHTML = "";
+
+  const total = state.batallasTotales;
+
+  for (let i = 0; i < total; i++) {
+    const pair = document.createElement("div");
+    pair.className = "battle-pair";
+
+    const placedUser = state.secuenciaUsuario.find(b => Number(b.batalla) === i);
+    const revealed = state.batallasReveladas ? state.batallasReveladas[i] : null;
+    const isEmpty = !placedUser && !revealed;
+
+    let cardUser;
+    if (isEmpty) {
+      cardUser = renderCarta(null, { revealed: false, isUser: true, extraClass: "disabled" });
+    } else if (revealed) {
+      cardUser = renderCarta(revealed.cartaUsuario, {
+        revealed: true, isUser: true,
+        extraClass: revealed.ganador === "usuario" ? "winner" : "loser",
+      });
+    } else {
+      cardUser = renderCarta(null, { revealed: false, isUser: true, anim: "deal-in" });
+    }
+
+    let cardRival;
+    if (isEmpty) {
+      cardRival = renderCarta(null, { revealed: false, isRival: true, extraClass: "disabled" });
+    } else if (revealed) {
+      cardRival = renderCarta(revealed.cartaRival, {
+        revealed: true, isRival: true,
+        extraClass: revealed.ganador === "rival" ? "winner" : "loser",
+      });
+    } else {
+      cardRival = renderCarta(null, { revealed: false, isRival: true, anim: "deal-in" });
+    }
+
+    pair.appendChild(cardUser);
+    const vs = document.createElement("div");
+    vs.className = "vs";
+    vs.textContent = "VS";
+    pair.appendChild(vs);
+    pair.appendChild(cardRival);
+
+    if (revealed) {
+      pair.classList.add("resolved", revealed.ganador === "usuario" ? "win" : "lose");
+    }
+
+    zone.appendChild(pair);
+  }
+}
+
+/* ===== RENDER MANO DEL USUARIO ===== */
+function renderUserHand() {
+  const hand = $("#user-hand");
+  hand.innerHTML = "";
+
+  const total = state.batallasTotales;
+  const usadas = new Set(state.secuenciaUsuario.map(x => Number(x.cartaIdx)));
+
+  for (let i = 0; i < total; i++) {
+    const usada = usadas.has(i);
+    const puedeJugar = !state.finalizado && !state.jugandoCarta && !usada
+      && state.secuenciaUsuario.length < total && !state.revelando;
+
+    const card = renderCarta(null, {
+      revealed: false,
+      isUser: true,
+      extraClass: usada ? "used" : (puedeJugar ? "clickable" : "disabled"),
+    });
+    card.dataset.cartaIdx = i;
+
+    if (puedeJugar) {
+      card.onclick = () => elegirCarta(i);
+    }
+
+    hand.appendChild(card);
+  }
+}
+
+/* ===== MARCADOR ===== */
+function actualizarMarcador() {
+  $("#score-you").textContent = state.rondasGanadasUsuario || 0;
+  $("#score-rival").textContent = state.rondasGanadasRival || 0;
+  $("#score-target").textContent = `Mejor de ${state.batallasParaGanar * 2 - 1}`;
+}
+
+/* ===== ACTUALIZAR MESA ===== */
+function actualizarMesa() {
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+  const colocadas = state.secuenciaUsuario.length;
+  $("#th-battle").textContent = `${colocadas} / ${state.batallasTotales}`;
+  $("#th-bet").textContent = `${fmt(state.apuestaActual)} ${sym}`;
+  $("#th-pot").textContent = `${fmt(state.boteTotal)} ${sym}`;
+  actualizarPlaysUI();
+  actualizarMarcador();
+}
+
+/* ===== CONTROL BAR ===== */
+function renderControlBar() {
+  const bar = $("#control-bar");
+  bar.innerHTML = "";
+  bar.className = "control-bar";
+
+  if (!state.rondaId || state.finalizado) {
+    bar.classList.add("single");
+    const costo = Number(state.config?.costo || 0);
+    const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+    const puedePagar = (state.user?.tokens || 0) >= costo;
+    bar.innerHTML = `
+      <button class="btn btn-gold" id="btn-jugar" ${puedePagar ? "" : "disabled"}>
+        <span class="ico">🎫</span><span class="txt">Jugar partida · ${fmt(costo)} ${sym}</span>
+      </button>
+    `;
+    const btn = $("#btn-jugar");
+    if (btn) btn.onclick = (e) => withLoading(e.currentTarget, jugar);
+    return;
+  }
+
+  const colocadas = state.secuenciaUsuario.length;
+  const todasColocadas = colocadas >= state.batallasTotales;
+
+  if (todasColocadas && !state.batallasReveladas) {
+    bar.classList.add("single");
+    bar.innerHTML = `
+      <button class="btn btn-green" id="btn-revelar">
+        <span class="ico">👁</span><span class="txt">Revelar cartas</span>
+      </button>
+    `;
+    $("#btn-revelar").onclick = (e) => withLoading(e.currentTarget, revelar);
+    return;
+  }
+
+  if (state.batallasReveladas) {
+    bar.classList.add("single");
+    bar.innerHTML = `
+      <button class="btn btn-gold" id="btn-nueva">
+        <span class="ico">🎫</span><span class="txt">Jugar otra vez</span>
+      </button>
+    `;
+    $("#btn-nueva").onclick = () => { resetPartida(); renderControlBar(); };
+    return;
+  }
+
+  bar.classList.add("single");
+  bar.innerHTML = `
+    <button class="btn btn-red" id="btn-retirarse">
+      <span class="ico">🏳️</span><span class="txt">Retirarse</span>
+    </button>
+  `;
+  $("#btn-retirarse").onclick = (e) => withLoading(e.currentTarget, retirarse);
+}
+
+/* ===== JUGAR ===== */
+async function jugar() {
+  const costo = Number(state.config?.costo || 0);
+  if ((state.user?.tokens || 0) < costo) {
+    toast("Saldo insuficiente", true);
+    return;
+  }
+
+  const overlay = $("#matchmaking-overlay");
+  show(overlay);
+  const waitMs = 1200 + Math.floor(Math.random() * 1000);
+  const t0 = Date.now();
+  let data = null, errorMsg = null;
+  try {
+    data = await apiWorker(CFG.WORKER_ALTA, "/minijuego/carta_alta/iniciar", { body: {} });
+  } catch(err) { errorMsg = err.message; }
+  const elapsed = Date.now() - t0;
+  if (elapsed < waitMs) await new Promise(r => setTimeout(r, waitMs - elapsed));
+  hide(overlay);
+
+  if (errorMsg) { toast(errorMsg, true); return; }
+
+  state.rondaId = String(data.rondaId);
+  state.batallasTotales = Number(data.batallasTotales || 3);
+  state.batallasParaGanar = Number(data.batallasParaGanar || 2);
+  state.apuestaActual = Number(data.apuestaActual || costo);
+  state.boteTotal = Number(data.boteTotal || costo * 2);
+  state.secuenciaUsuario = [];
+  state.batallasReveladas = null;
+  state.finalizado = false;
+  state.jugandoCarta = false;
+  state.revelando = false;
+  state.rondasGanadasUsuario = 0;
+  state.rondasGanadasRival = 0;
+
+  if (typeof data.jugadasHoy === "number") state.playsHoy = data.jugadasHoy;
+  if (typeof data.max_plays_per_day === "number") state.maxPlays = data.max_plays_per_day;
+  if (typeof data.nuevoSaldo === "number") setBalance(data.nuevoSaldo);
+
+  guardarRondaLocal();
+  renderBattleZone();
+  renderUserHand();
+  actualizarMesa();
+  renderControlBar();
+  $("#status-line").textContent = "Elige una carta para la batalla 1";
+  $("#status-line").classList.remove("think");
+}
+
+/* ===== ELEGIR CARTA ===== */
+async function elegirCarta(cartaIdx) {
+  if (!state.rondaId || state.finalizado || state.jugandoCarta) return;
+  state.jugandoCarta = true;
+  renderUserHand();
+  $("#status-line").textContent = "Colocando carta…";
+  $("#status-line").classList.add("think");
+
+  try {
+    const data = await apiWorker(CFG.WORKER_ALTA, "/minijuego/carta_alta/jugar", {
+      body: { rondaId: state.rondaId, cartaIdx }
+    });
+
+    state.secuenciaUsuario.push({ batalla: Number(data.batallaActual), cartaIdx: Number(cartaIdx) });
+    guardarRondaLocal();
+
+    renderBattleZone();
+    actualizarMesa();
+    renderControlBar();
+
+    const colocadas = state.secuenciaUsuario.length;
+    if (colocadas >= state.batallasTotales) {
+      $("#status-line").textContent = "Todas las batallas colocadas. Pulsa Revelar cartas.";
+    } else {
+      $("#status-line").textContent = `Elige una carta para la batalla ${colocadas + 1}`;
+    }
+    $("#status-line").classList.remove("think");
+  } catch(err) {
+    $("#status-line").classList.remove("think");
+    toast(err.message, true);
+  } finally {
+    state.jugandoCarta = false;
+    renderUserHand();
+  }
+}
+
+/* ===== REVELAR ===== */
+async function revelar() {
+  if (!state.rondaId || state.revelando) return;
+  state.revelando = true;
+  renderUserHand();
+  $("#status-line").textContent = "Revelando cartas…";
+  $("#status-line").classList.add("think");
+
+  try {
+    const data = await apiWorker(CFG.WORKER_ALTA, "/minijuego/carta_alta/revelar", {
+      body: { rondaId: state.rondaId }
+    });
+
+    state.batallasReveladas = data.batallas || [];
+    state.rondasGanadasUsuario = Number(data.ganadasUsuario || 0);
+    state.rondasGanadasRival = Number(data.ganadasRival || 0);
+    state.finalizado = true;
+
+    if (typeof data.nuevoSaldo === "number") setBalance(data.nuevoSaldo);
+
+    await animarRevelacion();
+
+    actualizarMesa();
+    renderControlBar();
+
+    mostrarResultadoFinal(data);
+  } catch(err) {
+    $("#status-line").classList.remove("think");
+    toast(err.message, true);
+  } finally {
+    state.revelando = false;
+    renderUserHand();
+  }
+}
+
+async function animarRevelacion() {
+  const total = state.batallasTotales;
+  const pairs = $$(".battle-pair");
+  for (let i = 0; i < total; i++) {
+    await new Promise(r => setTimeout(r, 700));
+    const pair = pairs[i];
+    if (!pair) continue;
+    const batalla = state.batallasReveladas[i];
+    if (!batalla) continue;
+
+    pair.innerHTML = "";
+    const cardUser = renderCarta(batalla.cartaUsuario, {
+      revealed: true, isUser: true,
+      extraClass: batalla.ganador === "usuario" ? "winner" : "loser",
+    });
+    const cardRival = renderCarta(batalla.cartaRival, {
+      revealed: true, isRival: true,
+      extraClass: batalla.ganador === "rival" ? "winner" : "loser",
+    });
+    pair.appendChild(cardUser);
+    const vs = document.createElement("div");
+    vs.className = "vs";
+    vs.textContent = "VS";
+    pair.appendChild(vs);
+    pair.appendChild(cardRival);
+    pair.classList.add("resolved", batalla.ganador === "usuario" ? "win" : "lose");
+
+    SoundLibrary.play("flip");
+    await new Promise(r => setTimeout(r, 600));
+  }
+}
+
+/* ===== RETIRARSE ===== */
+async function retirarse() {
+  if (!state.rondaId || state.finalizado) return;
+  try {
+    const data = await apiWorker(CFG.WORKER_ALTA, "/minijuego/carta_alta/retirarse", {
+      body: { rondaId: state.rondaId }
+    });
+    if (typeof data.nuevoSaldo === "number") setBalance(data.nuevoSaldo);
+    state.finalizado = true;
+    limpiarRondaLocal();
+    mostrarResultado({
+      title: "Te retiraste",
+      body: `<div class="info-row"><span>Apuesta perdida:</span><strong style="color:var(--red)">-${fmt(state.apuestaActual)} ${(state.economy?.token_symbol||"—")}</strong></div>`,
+    });
+    state.rondaId = null;
+    renderBattleZone();
+    renderUserHand();
+    renderControlBar();
+  } catch(err) {
+    toast(err.message, true);
+  }
+}
+
+/* ===== RESULTADO ===== */
+function mostrarResultado({ title, body }) {
+  $("#resultado-title").textContent = title;
+  $("#resultado-body").innerHTML = body;
+  show($("#modal-resultado"));
+}
+
+function mostrarResultadoFinal(data) {
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+  const premio = Number(data.premioPagado || 0);
+  const gu = Number(data.ganadasUsuario || 0);
+  const gr = Number(data.ganadasRival || 0);
+
+  if (data.resultado === "pleno") {
+    SoundLibrary.play("win");
+    lanzarConfetti(80);
+    mostrarResultado({
+      title: "🏆 ¡PLENO! Ganaste todas las batallas",
+      body: `
+        <div class="info-row"><span>Batallas:</span><strong>${gu} - ${gr}</strong></div>
+        <div class="info-row"><span>Premio (bote + 10%):</span><strong style="color:var(--green)">+${fmt(premio)} ${sym}</strong></div>
+      `,
+    });
+  } else if (data.resultado === "ganada") {
+    SoundLibrary.play("win");
+    lanzarConfetti(40);
+    mostrarResultado({
+      title: "🎉 ¡Ganaste la partida!",
+      body: `
+        <div class="info-row"><span>Batallas:</span><strong>${gu} - ${gr}</strong></div>
+        <div class="info-row"><span>Premio:</span><strong style="color:var(--green)">+${fmt(premio)} ${sym}</strong></div>
+      `,
+    });
+  } else {
+    SoundLibrary.play("lose");
+    mostrarResultado({
+      title: "😓 Perdiste la partida",
+      body: `
+        <div class="info-row"><span>Batallas:</span><strong>${gu} - ${gr}</strong></div>
+        <div class="info-row"><span>Perdiste:</span><strong style="color:var(--red)">-${fmt(state.apuestaActual)} ${sym}</strong></div>
+      `,
+    });
+  }
+  limpiarRondaLocal();
+}
+
+$("#btn-resultado-nueva").onclick = () => {
+  hide($("#modal-resultado"));
+  resetPartida();
+};
+
+function resetPartida() {
+  state.rondaId = null;
+  state.finalizado = false;
+  state.jugandoCarta = false;
+  state.revelando = false;
+  state.secuenciaUsuario = [];
+  state.batallasReveladas = null;
+  state.rondasGanadasUsuario = 0;
+  state.rondasGanadasRival = 0;
+  state.apuestaActual = 0;
+  state.boteTotal = 0;
+  $("#battle-zone").innerHTML = "";
+  $("#user-hand").innerHTML = "";
+  $("#th-battle").textContent = "— / —";
+  $("#th-bet").textContent = "—";
+  $("#th-pot").textContent = "—";
+  actualizarMarcador();
+  renderControlBar();
+  $("#status-line").textContent = "Pulsa Jugar para empezar";
+  $("#status-line").classList.remove("think");
+}
+
+/* ===== LOCALSTORAGE RONDA ===== */
+function guardarRondaLocal() {
+  if (!state.rondaId) return;
+  try {
+    localStorage.setItem("cfca_ronda_actual", JSON.stringify({
+      rondaId: state.rondaId,
+      batallasTotales: state.batallasTotales,
+      batallasParaGanar: state.batallasParaGanar,
+      apuestaActual: state.apuestaActual,
+      boteTotal: state.boteTotal,
+      secuenciaUsuario: state.secuenciaUsuario,
+    }));
+  } catch {}
+}
+function limpiarRondaLocal() {
+  try { localStorage.removeItem("cfca_ronda_actual"); } catch {}
+}
+
+/* ===== BOOT ===== */
+async function bootApp(){
+  hide($("#auth-screen")); show($("#app"));
+  if(!state.user) state.user = { id: state.userId, username: "Jugador", tokens: 0 };
+  renderUser();
+
+  await Promise.all([
+    loadBranding(),
+    loadUser(true),
+    loadConfig(),
+  ]);
+
+  applyEconomy();
+  applyConfig();
+  actualizarPlaysUI();
+  renderControlBar();
+  $("#status-line").textContent = "Pulsa Jugar para empezar";
+
+  state.jugandoCarta = false;
+  state.revelando = false;
+
+  try {
+    const raw = localStorage.getItem("cfca_ronda_actual");
+    if (raw) {
+      const r = JSON.parse(raw);
+      if (r && r.rondaId) {
+        state.rondaId = r.rondaId;
+        state.batallasTotales = r.batallasTotales || state.batallasTotales;
+        state.batallasParaGanar = r.batallasParaGanar || state.batallasParaGanar;
+        state.apuestaActual = r.apuestaActual || 0;
+        state.boteTotal = r.boteTotal || 0;
+        state.secuenciaUsuario = Array.isArray(r.secuenciaUsuario) ? r.secuenciaUsuario : [];
+        renderBattleZone();
+        renderUserHand();
+        actualizarMesa();
+        renderControlBar();
+        const colocadas = state.secuenciaUsuario.length;
+        if (colocadas >= state.batallasTotales) {
+          $("#status-line").textContent = "Todas las batallas colocadas. Pulsa Revelar cartas.";
+        } else {
+          $("#status-line").textContent = `Elige una carta para la batalla ${colocadas + 1}`;
+        }
+      }
+    }
+  } catch {}
+}
+
+/* ===== MUTE ===== */
+function actualizarBotonMute(){
+  const btn = $("#nav-mute");
+  if(!btn) return;
+  if(SoundLibrary.isMuted()){ btn.textContent = "🔇"; btn.classList.add("muted"); }
+  else { btn.textContent = "🔊"; btn.classList.remove("muted"); }
+}
+$("#nav-mute").onclick = () => {
+  SoundLibrary.setMuted(!SoundLibrary.isMuted());
+  actualizarBotonMute();
+};
+actualizarBotonMute();
+
+/* ===== EVENTOS ===== */
+$$(".tab").forEach(t => t.onclick = () => setAuthTab(t.dataset.tab));
+$("#form-login").onsubmit = doLogin;
+$("#form-register").onsubmit = doRegister;
+$("#nav-logout").onclick = logout;
+$("#btn-user-chip").onclick = () => window.location.reload();
+$$("[data-close]").forEach(btn => btn.onclick = () => btn.closest(".modal-backdrop").classList.add("hidden"));
+$$(".modal-backdrop").forEach(bd => bd.onclick = e => { if(e.target === bd) bd.classList.add("hidden"); });
+
+/* ===== INIT ===== */
+(async function init(){
+  await loadBranding();
+  if(!state.token) return;
+  if(isJwtExpired(state.token)){ logout(); return; }
+  const p = decodeJwt(state.token);
+  state.userId = Number(p?.sub ?? p?.userId ?? p?.user_id);
+  if(Number.isInteger(state.userId)) await bootApp();
+  else logout();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#120a24" />
+<title>CryptoFinca · Rasca y Gana</title>
+<style>
+  :root{
+    --bg:#090711; --bg-2:#0f0b1d; --panel:#151028; --panel-2:#0c0918; --panel-3:#1e1738;
+    --sb-purple:#3b1678; --sb-purple-2:#5b21b6; --sb-accent:#a855f7; --sb-accent-2:#9333ea;
+    --border:#281e47; --border-2:#3b2c66;
+    --text:#f3efff; --muted:#9c8ec2; --muted-2:#6c5e91;
+    --gold:#f5b727; --gold-2:#d99b16; --purple-bright:#c084fc; --green:#22c55e;
+    --red:#ef4444; --blue:#38bdf8; --warn:#f59e0b;
+    --radius:12px; --radius-sm:8px; --radius-lg:16px;
+    --shadow:0 10px 30px rgba(0,0,0,.55);
+    --safe-top:env(safe-area-inset-top,0px);
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;
+    height:100%;overflow:hidden}
+  body{-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font-family:inherit;font-size:16px}
+  a{color:var(--gold);text-decoration:none}
+  .hidden{display:none !important}
+
+  /* AUTH */
+  #auth-screen{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;
+    padding:20px calc(20px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+    background:
+      radial-gradient(900px 420px at 50% -8%,rgba(168,85,247,.2),transparent 62%),
+      radial-gradient(700px 360px at 85% 15%,rgba(245,183,39,.11),transparent 60%),
+      var(--bg)}
+  .auth-card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--border-2);
+    border-radius:var(--radius-lg);padding:24px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .auth-card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
+    background:linear-gradient(90deg,var(--sb-accent),var(--gold))}
+  .auth-logo{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:6px}
+  .auth-logo .dot{width:10px;height:10px;border-radius:50%;background:var(--purple-bright);box-shadow:0 0 14px var(--sb-accent)}
+  .auth-logo span{font-weight:900;font-size:15px;letter-spacing:.4px;text-transform:uppercase;color:var(--purple-bright)}
+  .auth-title{text-align:center;font-size:24px;font-weight:900;margin:6px 0 4px;letter-spacing:-.4px}
+  .auth-sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 18px}
+  .tabs{display:flex;gap:4px;margin-bottom:16px;background:var(--panel-2);padding:4px;border-radius:10px;border:1px solid var(--border)}
+  .tab{flex:1;padding:10px;border-radius:7px;color:var(--muted);font-weight:800;font-size:13px;transition:.18s}
+  .tab.active{background:linear-gradient(180deg,var(--sb-purple-2),var(--sb-purple));
+    color:#fff;box-shadow:0 2px 10px rgba(168,85,247,.22)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700}
+  .field input,.field select,.field textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);
+    background:var(--panel-2);color:var(--text);outline:none;transition:.18s}
+  .field input:focus,.field textarea:focus{border-color:var(--sb-accent);background:var(--panel-3)}
+  .pw-wrap{position:relative}
+  .pw-wrap input{padding-right:46px}
+  .pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    width:36px;height:36px;border-radius:8px;display:grid;place-items:center;
+    background:transparent;color:var(--muted);font-size:16px}
+  .pw-toggle:active{background:var(--panel-3)}
+  .btn{width:100%;padding:13px 14px;border-radius:10px;font-weight:900;font-size:14px;
+    background:linear-gradient(180deg,var(--gold),var(--gold-2));color:#140f00;
+    transition:.15s;border:1px solid rgba(245,183,39,.45);letter-spacing:.2px}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn-secondary{background:var(--panel-3);color:var(--text);border:1px solid var(--border-2)}
+  .btn-purple{background:linear-gradient(180deg,#a855f7,#7e22ce);color:#fff;border:1px solid rgba(192,132,252,.45)}
+  .btn-green{background:linear-gradient(180deg,#22c55e,#16a34a);color:#fff;border:1px solid rgba(74,222,128,.45);box-shadow:0 4px 12px rgba(34,197,94,.3)}
+  .btn-green:active{transform:scale(.98);background:linear-gradient(180deg,#16a34a,#15803d)}
+  .btn-gold{background:linear-gradient(180deg,#f5b727,#d99b16);color:#140f00;border:1px solid rgba(245,183,39,.55);box-shadow:0 4px 14px rgba(245,183,39,.3)}
+  .btn-gold:active{transform:scale(.98)}
+  .btn-sm{padding:9px 12px;font-size:12px;width:auto;border-radius:8px}
+  .msg{margin-top:10px;font-size:13px;text-align:center;min-height:18px;line-height:1.4}
+  .msg.error{color:#fca5a5}
+  .msg.ok{color:#d8b4fe}
+
+  /* APP SHELL */
+  #app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:calc(6px + var(--safe-top)) 12px 6px;
+    background:linear-gradient(90deg,#240d4d 0%,#140d29 55%,#0c0918 100%);
+    border-bottom:2px solid var(--sb-purple-2);
+    flex-shrink:0;min-height:50px}
+  .brand-left{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .brand-badge{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--sb-accent),var(--sb-purple-2));color:#fff;font-weight:900;
+    font-size:13px;flex-shrink:0;box-shadow:0 2px 10px rgba(168,85,247,.32)}
+  .brand img{width:30px;height:30px;border-radius:7px;object-fit:cover;flex-shrink:0}
+  .brand-center{flex:1;text-align:center;min-width:0;padding:0 4px}
+  .brand-name{font-weight:900;font-size:13px;letter-spacing:.3px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;color:#fff;display:block}
+  .user-info{display:flex;align-items:center;gap:5px;flex-shrink:0}
+  .user-chip{display:flex;align-items:center;gap:5px;background:var(--panel-2);
+    border:1px solid var(--border-2);border-radius:9px;padding:3px 7px;transition:.15s}
+  .user-chip:active{background:var(--panel-3)}
+  .avatar{width:22px;height:22px;border-radius:5px;
+    background:linear-gradient(135deg,var(--gold),var(--gold-2));display:grid;place-items:center;
+    font-weight:900;color:#140f00;font-size:10px;flex-shrink:0}
+  .user-meta{display:flex;flex-direction:column;min-width:0;line-height:1.1;text-align:left}
+  .user-meta .uname{font-weight:700;font-size:9px;color:var(--muted);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;max-width:55px}
+  .balance-pill{background:rgba(168,85,247,.15);border:1px solid rgba(192,132,252,.3);
+    padding:3px 7px;border-radius:7px;display:flex;align-items:center;gap:3px;flex-shrink:0}
+  .balance-pill span{font-weight:900;font-size:12px;color:var(--purple-bright);white-space:nowrap}
+  .balance-pill .sym{font-size:9px;color:var(--gold)}
+  .logout-top-btn,.mute-top-btn{display:inline-flex;align-items:center;justify-content:center;
+    padding:6px 7px;border-radius:8px;background:rgba(255,255,255,.06);
+    border:1px solid var(--border-2);color:var(--muted);font-size:13px;flex-shrink:0;transition:.15s}
+  .logout-top-btn:hover,.mute-top-btn:hover{color:#fff;border-color:var(--sb-accent);background:rgba(168,85,247,.14)}
+  .mute-top-btn.muted{color:#fca5a5;border-color:rgba(239,68,68,.4)}
+
+  main.content{width:100%;max-width:760px;margin:0 auto;flex:1;min-width:0;
+    padding:8px 10px 8px;overflow:hidden;display:flex;flex-direction:column}
+
+  /* HERO DEL JUEGO */
+  .game-hero{background:linear-gradient(125deg,rgba(91,33,182,.55),rgba(21,16,40,.96) 62%),var(--panel);
+    border:1px solid rgba(168,85,247,.4);border-radius:var(--radius-lg);
+    padding:12px 14px;position:relative;overflow:hidden;margin-bottom:8px;flex-shrink:0}
+  .game-hero::before{content:"";position:absolute;top:-45px;right:-45px;
+    width:150px;height:150px;border-radius:50%;background:rgba(168,85,247,.16);filter:blur(22px)}
+  .game-hero .label{font-size:10px;color:var(--purple-bright);font-weight:900;
+    text-transform:uppercase;letter-spacing:.8px;margin-bottom:2px}
+  .game-hero .amount{font-size:26px;font-weight:900;color:#fff;
+    line-height:1;letter-spacing:-1px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .game-hero .amount .sym{font-size:13px;color:var(--gold);font-weight:800}
+  .game-hero .tname{font-size:11px;color:var(--muted);margin-top:3px}
+
+  /* INDICADORES DE RONDAS */
+  .rondas-panel{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex-shrink:0;margin-bottom:8px}
+  .ronda-card{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;
+    padding:8px 10px;position:relative;overflow:hidden}
+  .ronda-card .rc-label{font-size:9px;color:var(--muted);font-weight:800;
+    text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+  .ronda-card .rc-value{font-size:17px;font-weight:900;color:var(--purple-bright);line-height:1;
+    display:flex;align-items:baseline;gap:4px}
+  .ronda-card .rc-value .rc-total{font-size:10px;color:var(--muted-2);font-weight:700}
+  .ronda-card .rc-bar{height:4px;background:var(--panel-3);border-radius:2px;margin-top:6px;overflow:hidden}
+  .ronda-card .rc-bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--sb-accent),var(--gold));transition:width .4s ease}
+  .ronda-card.free .rc-value{color:#86efac}
+  .ronda-card.free .rc-bar-fill{background:linear-gradient(90deg,#22c55e,#86efac)}
+  .ronda-card.zero .rc-value{color:#fca5a5}
+  .ronda-card.zero .rc-bar-fill{background:linear-gradient(90deg,#ef4444,#fca5a5)}
+  .ronda-card.low .rc-value{color:var(--warn)}
+  .ronda-card.low .rc-bar-fill{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+
+  .prizes-inline{display:flex;flex-wrap:wrap;gap:5px;font-size:10.5px;color:var(--muted);
+    justify-content:center;flex-shrink:0;padding:4px 0;margin-bottom:4px}
+  .prizes-inline span{background:var(--panel-2);border:1px solid var(--border);
+    border-radius:999px;padding:3px 8px;font-weight:700;white-space:nowrap}
+  .prizes-inline b{color:var(--gold);margin-left:4px}
+
+  /* TABLERO */
+  .board-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
+    position:relative;padding:4px}
+  .rasca-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;
+    max-width:min(100%, 420px);aspect-ratio:1;position:relative;perspective:1200px}
+  .rasca-cell{
+    border-radius:14px;border:2px solid var(--border-2);
+    background:linear-gradient(160deg,#241b47,#0c0918);
+    display:grid;place-items:center;
+    font-weight:900;font-size:16px;color:var(--muted);cursor:pointer;
+    position:relative;overflow:hidden;user-select:none;
+    transform-style:preserve-3d;transform:translateZ(0);
+    transition:transform .18s cubic-bezier(.2,.8,.2,1),
+               border-color .2s, box-shadow .2s;
+    box-shadow:0 3px 10px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.05);
+    will-change:transform;
+  }
+  .rasca-cell:not(.revealed):hover{
+    transform:translateY(-2px) scale(1.03);
+    border-color:var(--sb-accent);
+    box-shadow:0 6px 18px rgba(168,85,247,.35), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .rasca-cell:not(.revealed):active{transform:scale(.94)}
+
+  .rasca-cell:not(.revealed)::before{
+    content:"";position:absolute;inset:-1px;border-radius:14px;
+    background:linear-gradient(135deg,rgba(168,85,247,.45),rgba(245,183,39,.35));
+    opacity:0;transition:opacity .3s;pointer-events:none;
+    animation:cellGlow 2.4s ease-in-out infinite;
+  }
+  @keyframes cellGlow{0%,100%{opacity:.15}50%{opacity:.4}}
+  .rasca-cell:not(.revealed):hover::before{opacity:.55;animation:none}
+
+  .rasca-cell:not(.revealed)::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.12) 50%,transparent 65%);
+    transform:translateX(-100%);
+    animation:shine 3.8s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes shine{0%,60%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+  .rasca-cell .cell-face{
+    position:absolute;inset:0;display:grid;place-items:center;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    transition:transform .55s cubic-bezier(.2,.85,.3,1.15), opacity .3s;
+    border-radius:12px;will-change:transform;
+  }
+  .rasca-cell .cell-back{
+    background:linear-gradient(135deg,#3b1678 0%,#1e1738 55%,#0c0918 100%);
+    color:var(--purple-bright);font-size:22px;font-weight:900;
+    box-shadow:inset 0 0 20px rgba(168,85,247,.3),
+               inset 0 -3px 0 rgba(0,0,0,.25);
+    text-shadow:0 0 10px rgba(168,85,247,.6);
+    display:flex;align-items:center;justify-content:center;position:relative;
+  }
+  .rasca-cell .cell-back::before{
+    content:"";position:absolute;inset:5px;border-radius:7px;
+    border:1px dashed rgba(192,132,252,.22);pointer-events:none;
+  }
+  .rasca-cell .cell-front{
+    background:linear-gradient(160deg,#1e1738,#0c0918);
+    transform:rotateY(180deg);opacity:0;
+    box-shadow:inset 0 0 16px rgba(0,0,0,.4);
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:2px;
+  }
+  .rasca-cell.revealed{cursor:default}
+  .rasca-cell.revealed .cell-back{transform:rotateY(-180deg);opacity:0}
+  .rasca-cell.revealed .cell-front{transform:rotateY(0);opacity:1}
+
+  /* Premio */
+  .rasca-cell.revealed.premio .cell-front{
+    background:radial-gradient(circle at 50% 40%,rgba(245,183,39,.55),rgba(245,183,39,.18) 60%,rgba(21,16,40,.95));
+    color:var(--gold);
+    box-shadow:0 0 28px rgba(245,183,39,.7), inset 0 0 20px rgba(245,183,39,.4);
+    animation:premioPulse 1.5s ease-in-out infinite;
+  }
+  .rasca-cell.revealed.premio .cell-front::before{
+    content:"";position:absolute;inset:-4px;border-radius:16px;
+    border:2px solid var(--gold);
+    animation:premioRing 1.5s ease-out infinite;pointer-events:none;
+  }
+  @keyframes premioPulse{
+    0%,100%{box-shadow:0 0 28px rgba(245,183,39,.7), inset 0 0 20px rgba(245,183,39,.4)}
+    50%{box-shadow:0 0 46px rgba(245,183,39,1), inset 0 0 30px rgba(245,183,39,.6)}
+  }
+  @keyframes premioRing{
+    0%{transform:scale(1);opacity:.9}
+    80%{transform:scale(1.25);opacity:0}
+    100%{transform:scale(1.25);opacity:0}
+  }
+  .rasca-cell .rasca-val{font-size:16px;font-weight:900;color:var(--gold);
+    text-shadow:0 0 12px rgba(245,183,39,.75);letter-spacing:-.3px;
+    animation:valPop .65s cubic-bezier(.34,1.56,.64,1) both}
+  @keyframes valPop{
+    0%{transform:scale(.4);opacity:0}
+    60%{transform:scale(1.18);opacity:1}
+    100%{transform:scale(1);opacity:1}
+  }
+  .rasca-cell .rasca-lbl{font-size:7.5px;font-weight:800;color:var(--gold);
+    opacity:.85;letter-spacing:.4px;text-transform:uppercase}
+
+  /* Vacío / Casi */
+  .rasca-cell.revealed.vacio .cell-front{
+    background:linear-gradient(160deg,rgba(56,189,248,.2),rgba(21,16,40,.95));
+    color:#7dd3fc;
+    box-shadow:0 0 18px rgba(56,189,248,.4), inset 0 0 12px rgba(56,189,248,.15);
+  }
+  .rasca-cell.revealed.vacio .rasca-icon{font-size:20px;color:#7dd3fc;opacity:.95;
+    animation:iconPulse 1.5s ease-in-out infinite}
+  @keyframes iconPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
+  .rasca-cell.revealed.vacio .rasca-lbl{color:#7dd3fc;opacity:.9}
+
+  /* Nada */
+  .rasca-cell.revealed.nada .cell-front{
+    background:linear-gradient(160deg,#2a2238,#120e1f);
+    color:#9c8ec2;
+  }
+  .rasca-cell.revealed.nada .rasca-icon{font-size:20px;opacity:.85;
+    filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+  .rasca-cell.revealed.nada .rasca-lbl{color:#7d719e;opacity:.8;font-size:7px}
+
+  /* Animaciones */
+  .rasca-cell.tapping{animation:cellTap .18s ease-out}
+  @keyframes cellTap{
+    0%{transform:scale(.96)}
+    50%{transform:scale(.92) rotateZ(-1.5deg)}
+    100%{transform:scale(.96) rotateZ(0)}
+  }
+  .rasca-cell.revealed.premio.tapReveal{
+    animation:cellRevealPremio .75s cubic-bezier(.34,1.56,.64,1) forwards;
+  }
+  @keyframes cellRevealPremio{
+    0%{transform:scale(.9);filter:brightness(1)}
+    35%{transform:scale(1.16);filter:brightness(1.85)}
+    65%{transform:scale(.96);filter:brightness(1.3)}
+    100%{transform:scale(1);filter:brightness(1)}
+  }
+  .rasca-cell.revealed.vacio.tapReveal{
+    animation:cellRevealVacio .58s cubic-bezier(.34,1.56,.64,1) forwards;
+  }
+  @keyframes cellRevealVacio{
+    0%{transform:scale(.95)}
+    50%{transform:scale(1.07)}
+    100%{transform:scale(1)}
+  }
+  .rasca-cell.revealed.nada.tapReveal{
+    animation:cellRevealNada .5s ease-out forwards;
+  }
+  @keyframes cellRevealNada{
+    0%{transform:scale(.97);filter:brightness(1)}
+    50%{transform:scale(1.03) rotateZ(-1deg);filter:brightness(.8)}
+    100%{transform:scale(1) rotateZ(0);filter:brightness(1)}
+  }
+
+  .spark-particle{
+    position:absolute;pointer-events:none;z-index:10;
+    width:6px;height:6px;border-radius:50%;
+    background:var(--gold);box-shadow:0 0 8px var(--gold);
+    animation:sparkOut .85s ease-out forwards;
+  }
+  @keyframes sparkOut{
+    0%{transform:translate(0,0) scale(1);opacity:1}
+    100%{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0}
+  }
+
+  /* CTA central */
+  .board-cta{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    z-index:5;width:min(70%, 240px);
+    padding:14px 16px;border-radius:14px;font-weight:900;font-size:14px;
+    background:linear-gradient(180deg,var(--gold),var(--gold-2));color:#140f00;
+    border:2px solid rgba(245,183,39,.6);
+    box-shadow:0 8px 28px rgba(245,183,39,.45), 0 0 0 4px rgba(245,183,39,.15);
+    animation:ctaPulse 2s ease-in-out infinite;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    transition:transform .15s, box-shadow .2s;
+  }
+  .board-cta:active{transform:translate(-50%,-50%) scale(.97)}
+  .board-cta:disabled{opacity:.55;cursor:not-allowed;animation:none}
+  .board-cta .cta-main{font-size:14px;letter-spacing:.2px}
+  .board-cta .cta-sub{font-size:10.5px;font-weight:700;opacity:.75}
+  .board-cta.free{
+    background:linear-gradient(180deg,#22c55e,#16a34a);color:#fff;
+    border-color:rgba(74,222,128,.6);
+    box-shadow:0 8px 28px rgba(34,197,94,.45), 0 0 0 4px rgba(34,197,94,.15);
+  }
+  @keyframes ctaPulse{
+    0%,100%{box-shadow:0 8px 28px rgba(245,183,39,.45), 0 0 0 4px rgba(245,183,39,.15)}
+    50%{box-shadow:0 10px 36px rgba(245,183,39,.7), 0 0 0 6px rgba(245,183,39,.25)}
+  }
+
+  .btn-reclamar{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    z-index:5;width:min(70%, 240px);
+    padding:14px 16px;border-radius:14px;font-weight:900;font-size:15px;
+    background:linear-gradient(180deg,#22c55e,#16a34a);color:#fff;
+    border:2px solid rgba(74,222,128,.6);
+    box-shadow:0 8px 28px rgba(34,197,94,.5), 0 0 0 4px rgba(34,197,94,.15);
+    animation:ctaPulseGreen 1.6s ease-in-out infinite;
+    transition:transform .15s;
+  }
+  .btn-reclamar:active{transform:translate(-50%,-50%) scale(.97)}
+  @keyframes ctaPulseGreen{
+    0%,100%{box-shadow:0 8px 28px rgba(34,197,94,.5), 0 0 0 4px rgba(34,197,94,.15)}
+    50%{box-shadow:0 10px 36px rgba(34,197,94,.8), 0 0 0 6px rgba(34,197,94,.3)}
+  }
+
+  .rasca-grid.dimmed{opacity:.6;filter:blur(.4px);pointer-events:none;transition:.3s}
+  .rasca-grid{transition:opacity .3s, filter .3s}
+
+  .confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+  .confetti{position:absolute;width:8px;height:8px;opacity:0;
+    animation:confettiFall linear forwards}
+  @keyframes confettiFall{
+    0%{opacity:1;transform:translateY(-20px) rotate(0)}
+    100%{opacity:0;transform:translateY(100vh) rotate(720deg)}
+  }
+
+  .toasts{position:fixed;bottom:calc(12px + var(--safe-bottom));left:50%;transform:translateX(-50%);
+    z-index:90;display:flex;flex-direction:column;gap:6px;width:calc(100% - 32px);max-width:360px;pointer-events:none}
+  .toast{background:var(--panel);border:1px solid var(--border-2);border-radius:10px;padding:10px 14px;
+    font-size:12.5px;font-weight:700;text-align:center;word-break:break-word;box-shadow:var(--shadow);
+    animation:toastIn .25s ease}
+  .toast.ok{border-color:rgba(168,85,247,.55);color:#e9d5ff}
+  .toast.err{border-color:rgba(239,68,68,.55);color:#fca5a5}
+  @keyframes toastIn{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+
+  @media(min-width:820px){
+    .topbar{padding:10px 24px}
+    .brand-name{font-size:14px}
+    .user-meta .uname{max-width:none}
+    main.content{padding:12px 20px}
+    .rasca-grid{max-width:460px}
+  }
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo"><span class="dot"></span><span id="brand-auth-name">CryptoFinca</span></div>
+    <h1 class="auth-title">Bienvenido</h1>
+    <p class="auth-sub">Ingresa o crea tu cuenta para jugar</p>
+    <div class="tabs">
+      <button class="tab active" data-tab="login">Entrar</button>
+      <button class="tab" data-tab="register">Registrarme</button>
+    </div>
+
+    <form id="form-login">
+      <div class="field"><label>Usuario</label><input name="username" autocomplete="username" required /></div>
+      <div class="field">
+        <label>Contraseña</label>
+        <div class="pw-wrap">
+          <input name="password" type="password" autocomplete="current-password" required />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <button class="btn" type="submit">Iniciar sesión</button>
+      <div class="msg" id="msg-login"></div>
+    </form>
+
+    <form id="form-register" class="hidden">
+      <div class="field"><label>Usuario (≥3 caracteres)</label><input name="username" autocomplete="username" required /></div>
+      <div class="field">
+        <label>Contraseña (≥6 caracteres)</label>
+        <div class="pw-wrap">
+          <input name="password" type="password" autocomplete="new-password" required minlength="6" />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Repetir contraseña</label>
+        <div class="pw-wrap">
+          <input name="password2" type="password" autocomplete="new-password" required minlength="6" />
+          <button type="button" class="pw-toggle" data-pw-toggle>👁</button>
+        </div>
+      </div>
+      <div class="field"><label>Teléfono (obligatorio)</label><input name="phone" type="tel" placeholder="+53 5XXXXXXX" required /></div>
+      <button class="btn" type="submit">Crear cuenta</button>
+      <div class="msg" id="msg-register"></div>
+    </form>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand-left">
+      <img id="brand-logo" class="hidden" alt="" />
+      <span id="brand-badge" class="brand-badge">🎰</span>
+    </div>
+    <div class="brand-center"><span id="brand-name" class="brand-name">Rasca y Gana</span></div>
+    <div class="user-info">
+      <button class="user-chip" id="btn-user-chip">
+        <div class="avatar" id="avatar">?</div>
+        <div class="user-meta"><span class="uname" id="top-username">—</span></div>
+      </button>
+      <div class="balance-pill">
+        <span id="top-balance">0</span>
+        <span class="sym" id="top-sym">—</span>
+      </div>
+      <button type="button" class="mute-top-btn" id="nav-mute" title="Silenciar">🔊</button>
+      <button type="button" class="logout-top-btn" id="nav-logout" title="Cerrar sesión">🚪</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- JUEGO RASCA (pantalla principal) -->
+    <section id="screen-rasca">
+      <div class="game-hero">
+        <div class="label">Saldo disponible</div>
+        <div class="amount"><span id="user-balance">0</span><span class="sym" id="user-sym">—</span></div>
+        <div class="tname" id="user-token-name">Cargando…</div>
+      </div>
+
+      <div class="rondas-panel">
+        <div class="ronda-card" id="card-pagadas">
+          <div class="rc-label">Tableros hoy</div>
+          <div class="rc-value"><span id="rasca-limit">—</span><span class="rc-total" id="rasca-limit-total"></span></div>
+          <div class="rc-bar"><div class="rc-bar-fill" id="rasca-bar" style="width:0%"></div></div>
+        </div>
+        <div class="ronda-card free" id="card-free" style="display:none">
+          <div class="rc-label">Gratis hoy</div>
+          <div class="rc-value"><span id="rasca-free-limit">—</span><span class="rc-total" id="rasca-free-total"></span></div>
+          <div class="rc-bar"><div class="rc-bar-fill" id="rasca-free-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="prizes-inline" id="premios-inline">
+        <span>Cargando…</span>
+      </div>
+
+      <div class="board-wrap">
+        <div class="rasca-grid" id="rasca-grid"></div>
+        <button class="board-cta hidden" id="btn-cta">
+          <span class="cta-main" id="cta-main">🎫 Comprar tablero</span>
+          <span class="cta-sub" id="cta-sub">—</span>
+        </button>
+        <button class="btn-reclamar hidden" id="btn-reclamar">💰 Reclamar premio</button>
+      </div>
+
+      <div class="msg" id="msg-rasca"></div>
+    </section>
+  </main>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<div class="confetti-layer" id="confetti-layer"></div>
+
+<script>
+/* ===== CONFIG ===== */
+const CFG = {
+  WORKER_AUTH:       "https://registro.crytofinca.workers.dev",
+  WORKER_MINIJUEGOS: "https://minijuegos.crytofinca.workers.dev",
+};
+
+const TTL = {
+  STATIC: 24 * 3600 * 1000,
+  USER:   15 * 60 * 1000,
+};
+
+const cache = {
+  get(key, ttl = TTL.USER) {
+    try {
+      const raw = localStorage.getItem("cfmg_" + key);
+      if (!raw) return null;
+      const { d, t } = JSON.parse(raw);
+      return (Date.now() - t <= ttl) ? d : null;
+    } catch { return null; }
+  },
+  getAny(key) {
+    try { return JSON.parse(localStorage.getItem("cfmg_" + key) || "null")?.d ?? null; }
+    catch { return null; }
+  },
+  set(key, d) {
+    try { localStorage.setItem("cfmg_" + key, JSON.stringify({ d, t: Date.now() })); } catch {}
+  },
+  remove(key) {
+    try { localStorage.removeItem("cfmg_" + key); } catch {}
+  },
+  clearSession() {
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith("cfmg_user_") || k.startsWith("cfmg_ronda_")) localStorage.removeItem(k);
+    });
+  },
+};
+
+const state = {
+  token: localStorage.getItem("cf_token") || "",
+  userId: null,
+  user: null,
+  economy: null,
+  branding: null,
+  rascaConfig: null,
+  rondaActual: null,
+  playsHoy: 0,
+  gratisHoy: 0,
+};
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const show = el => el?.classList.remove("hidden");
+const hide = el => el?.classList.add("hidden");
+
+function parseNum(v){
+  if(typeof v === "number") return Number.isFinite(v) ? v : 0;
+  if(v === null || v === undefined) return 0;
+  const n = Number(String(v).trim().replace(",", "."));
+  return Number.isFinite(n) ? n : 0;
+}
+function fmt(n){
+  const num = parseNum(n);
+  return num.toLocaleString("es-ES", { maximumFractionDigits: 2 });
+}
+function extraerSaldo(obj){
+  if(!obj || typeof obj !== "object") return null;
+  const vals = [obj.nuevoSaldo, obj.nuevo_saldo, obj.new_balance, obj.saldo, obj.tokens, obj.balance,
+    obj.user?.tokens, obj.user?.saldo, obj.usuario?.tokens, obj.usuario?.saldo];
+  for(const v of vals){
+    if(v !== undefined && v !== null && String(v).trim() !== ""){
+      const num = parseNum(v);
+      if(Number.isFinite(num)) return num;
+    }
+  }
+  return null;
+}
+
+function toast(msg, err=false){
+  const el = document.createElement("div");
+  el.className = "toast " + (err ? "err" : "ok");
+  el.textContent = msg;
+  $("#toasts").appendChild(el);
+  setTimeout(()=>el.remove(), 2600);
+}
+
+function decodeJwt(t){
+  try{
+    const p = t.split(".")[1];
+    return JSON.parse(atob((p + "=".repeat((4-(p.length%4))%4)).replace(/-/g,"+").replace(/_/g,"/")));
+  }catch{ return null; }
+}
+function isJwtExpired(t){
+  const p = decodeJwt(t);
+  return !p || Boolean(p.exp && Date.now() >= Number(p.exp)*1000);
+}
+
+/* ===== SOUND ENGINE ===== */
+const SoundLibrary = (() => {
+  let audioCtx = null;
+  let masterGain = null;
+  let muted = localStorage.getItem("cfmg_muted") === "1";
+
+  function init() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = muted ? 0 : 1;
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  }
+
+  function playOsc(freq, type, startTime, duration, gainValue = 0.2, freqEnd = null) {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, startTime);
+    if (freqEnd !== null) {
+      o.frequency.exponentialRampToValueAtTime(Math.max(1, freqEnd), startTime + duration);
+    }
+    const attack = 0.008;
+    const decay = 0.04;
+    const sustain = gainValue * 0.7;
+    const release = duration * 0.4;
+    g.gain.setValueAtTime(0, startTime);
+    g.gain.linearRampToValueAtTime(gainValue, startTime + attack);
+    g.gain.linearRampToValueAtTime(sustain, startTime + attack + decay);
+    g.gain.setValueAtTime(sustain, startTime + duration - release);
+    g.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    o.connect(g);
+    g.connect(masterGain);
+    o.start(startTime);
+    o.stop(startTime + duration + 0.02);
+  }
+
+  function playNoise(startTime, duration, gainValue = 0.1, filterFreq = 2000, filterType = "highpass") {
+    const bufferSize = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = filterType;
+    filter.frequency.value = filterFreq;
+    filter.Q.value = 0.8;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(gainValue, startTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    noise.connect(filter);
+    filter.connect(g);
+    g.connect(masterGain);
+    noise.start(startTime);
+    noise.stop(startTime + duration);
+  }
+
+  const sounds = {
+    tap() {
+      const now = audioCtx.currentTime;
+      playNoise(now, 0.03, 0.08, 3000, "highpass");
+      playOsc(1800, "square", now, 0.02, 0.04, 1200);
+    },
+    click() {
+      const now = audioCtx.currentTime;
+      playOsc(1400, "sine", now, 0.04, 0.06, 1000);
+    },
+    pop() {
+      const now = audioCtx.currentTime;
+      playOsc(300, "sine", now, 0.08, 0.15, 900);
+      playOsc(900, "sine", now + 0.04, 0.06, 0.08, 1400);
+    },
+    buy() {
+      const now = audioCtx.currentTime;
+      playNoise(now, 0.25, 0.06, 800, "lowpass");
+      playOsc(880, "sine", now + 0.1, 0.15, 0.12);
+      playOsc(1320, "sine", now + 0.15, 0.2, 0.1);
+      playOsc(1760, "sine", now + 0.2, 0.25, 0.08);
+    },
+    revealVacio() {
+      const now = audioCtx.currentTime;
+      playOsc(520, "triangle", now, 0.12, 0.1);
+      playOsc(620, "triangle", now + 0.08, 0.15, 0.08, 500);
+    },
+    revealNada() {
+      const now = audioCtx.currentTime;
+      playOsc(280, "sine", now, 0.15, 0.08, 180);
+    },
+    revealPremio() {
+      const now = audioCtx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 880, 1046.5];
+      notes.forEach((f, i) => {
+        playOsc(f, "sine", now + i * 0.05, 0.18, 0.13);
+        playOsc(f * 2, "sine", now + i * 0.05, 0.12, 0.05);
+      });
+      playOsc(1568, "triangle", now + 0.25, 0.3, 0.06);
+      playOsc(2093, "sine", now + 0.3, 0.4, 0.04);
+    },
+    win() {
+      const now = audioCtx.currentTime;
+      [523.25, 659.25, 783.99].forEach(f => playOsc(f, "sine", now, 0.3, 0.12));
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+        playOsc(f, "sine", now + 0.08 + i * 0.06, 0.25, 0.12);
+      });
+      playOsc(2093, "sine", now + 0.4, 0.5, 0.08);
+    },
+    lose() {
+      const now = audioCtx.currentTime;
+      playOsc(440, "triangle", now, 0.15, 0.1);
+      playOsc(370, "triangle", now + 0.12, 0.15, 0.09);
+      playOsc(311, "triangle", now + 0.24, 0.2, 0.08, 260);
+    },
+  };
+
+  function play(name) {
+    try {
+      init();
+      const fn = sounds[name];
+      if (fn) fn();
+    } catch(e){ console.warn("[sound]", e); }
+  }
+  function setMuted(val) {
+    muted = Boolean(val);
+    localStorage.setItem("cfmg_muted", muted ? "1" : "0");
+    if (masterGain) masterGain.gain.value = muted ? 0 : 1;
+  }
+  function isMuted() { return muted; }
+
+  return { play, setMuted, isMuted };
+})();
+
+/* ===== CONFETTI ===== */
+function lanzarConfetti(count = 60) {
+  const layer = $("#confetti-layer");
+  const colors = ["#f5b727", "#a855f7", "#22c55e", "#38bdf8", "#c084fc", "#fbbf24"];
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "%";
+    c.style.top = "-10px";
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.borderRadius = Math.random() < 0.5 ? "50%" : "2px";
+    c.style.width = (6 + Math.random() * 8) + "px";
+    c.style.height = (6 + Math.random() * 8) + "px";
+    const dur = 1.8 + Math.random() * 1.4;
+    c.style.animationDuration = dur + "s";
+    c.style.animationDelay = (Math.random() * 0.4) + "s";
+    layer.appendChild(c);
+    setTimeout(() => c.remove(), (dur + 0.6) * 1000);
+  }
+}
+
+function lanzarParticulas(cellEl, count = 6, color = "#f5b727") {
+  if(!cellEl) return;
+  const rect = cellEl.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const layer = $("#confetti-layer");
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement("div");
+    p.className = "spark-particle";
+    p.style.left = cx + "px";
+    p.style.top = cy + "px";
+    p.style.background = color;
+    p.style.boxShadow = `0 0 8px ${color}`;
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+    const dist = 40 + Math.random() * 40;
+    p.style.setProperty("--tx", Math.cos(angle) * dist + "px");
+    p.style.setProperty("--ty", Math.sin(angle) * dist + "px");
+    layer.appendChild(p);
+    setTimeout(() => p.remove(), 950);
+  }
+}
+
+/* ===== API WORKER ===== */
+async function apiWorker(base, path, { method="POST", body=null, auth=true }={}){
+  const headers = { "Content-Type": "application/json" };
+  if(auth && state.token) headers["Authorization"] = "Bearer " + state.token;
+  const res = await fetch(base + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok || data.ok === false){
+    const sErr = extraerSaldo(data);
+    if(sErr !== null && sErr > 0) setBalance(sErr);
+    throw new Error(data.error || data.message || data.detail || `HTTP ${res.status}`);
+  }
+  return data;
+}
+
+function setBalance(val){
+  const num = parseNum(val);
+  if(!state.user) state.user = { id: state.userId, username: "Jugador", tokens: num };
+  else state.user.tokens = num;
+  if(state.userId) cache.set(`user_${state.userId}`, state.user);
+  renderUser();
+}
+
+/* ===== BRANDING ===== */
+async function loadBranding(force=false){
+  const c = !force && cache.get("branding", TTL.STATIC);
+  if(c){ state.branding = c; applyBranding(); return; }
+  try{
+    const data = await apiWorker(CFG.WORKER_MINIJUEGOS, "/branding", { method: "GET", auth: false });
+    state.branding = data.branding || null;
+    cache.set("branding", state.branding);
+  }catch(e){
+    state.branding = cache.getAny("branding") || null;
+  }
+  applyBranding();
+}
+function applyBranding(){
+  const b = state.branding || {};
+  const name = b.casino_name || "CryptoFinca";
+  document.title = `${name} · Rasca y Gana`;
+  $("#brand-name").textContent = "Rasca y Gana";
+  $("#brand-auth-name").textContent = name;
+  if(b.logo_url){ const img = $("#brand-logo"); img.src = b.logo_url; show(img); hide($("#brand-badge")); }
+}
+
+/* ===== ECONOMY (símbolo real desde la BD) ===== */
+function applyEconomy(){
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+  const name = (state.economy?.token_name && String(state.economy.token_name).trim()) || "Tokens";
+  $$(".sym").forEach(el => el.textContent = sym);
+  $("#top-sym").textContent = sym;
+  $("#user-sym").textContent = sym;
+  $("#user-token-name").textContent = name;
+  // Re-renderizar pills y CTA con el símbolo real
+  if (state.rascaConfig) {
+    const c = state.rascaConfig;
+    $("#premios-inline").innerHTML = `
+      <span>Mín<b>${fmt(c.premio_min)} ${sym}</b></span>
+      <span>Máx<b>${fmt(c.premio_max)} ${sym}</b></span>
+      <span>Costo<b>${fmt(c.costo)} ${sym}</b></span>
+    `;
+  }
+  if ($("#btn-cta") && !$("#btn-cta").classList.contains("hidden")) {
+    mostrarCTACentral();
+  }
+}
+
+async function loadEconomy(force=false){
+  const c = !force && cache.get("economy", TTL.STATIC);
+  if(c){ state.economy = c; applyEconomy(); return; }
+  try{
+    const data = await apiWorker(CFG.WORKER_MINIJUEGOS, "/user/me", { method: "GET" });
+    state.economy = {
+      token_name: (data.user?.token_name && String(data.user.token_name).trim()) || "Tokens",
+      token_symbol: (data.user?.token_symbol && String(data.user.token_symbol).trim()) || "—",
+    };
+    cache.set("economy", state.economy);
+  }catch(e){
+    state.economy = cache.getAny("economy") || { token_name: "Tokens", token_symbol: "—" };
+  }
+  applyEconomy();
+}
+
+/* ===== RASCA CONFIG ===== */
+async function loadRascaConfig(force=false){
+  const c = !force && cache.get("rasca_config", TTL.STATIC);
+  if(c){ state.rascaConfig = c; applyRascaConfig(); return; }
+  try{
+    const data = await apiWorker(CFG.WORKER_MINIJUEGOS, "/minijuego/rasca/config", { method: "GET", auth: false });
+    state.rascaConfig = data.config || null;
+    cache.set("rasca_config", state.rascaConfig);
+  }catch(e){
+    state.rascaConfig = cache.getAny("rasca_config") || null;
+  }
+  applyRascaConfig();
+}
+function applyRascaConfig(){
+  const c = state.rascaConfig;
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+  if(!c){
+    $("#premios-inline").innerHTML = `<span>No disponibles</span>`;
+    return;
+  }
+  $("#premios-inline").innerHTML = `
+    <span>Mín<b>${fmt(c.premio_min)} ${sym}</b></span>
+    <span>Máx<b>${fmt(c.premio_max)} ${sym}</b></span>
+    <span>Costo<b>${fmt(c.costo)} ${sym}</b></span>
+  `;
+  actualizarLimitesUI();
+}
+
+/* ===== LÍMITES UI con barras de progreso ===== */
+function actualizarLimitesUI(){
+  const c = state.rascaConfig;
+  if(!c) return;
+
+  const maxPagadas = Number(c.max_plays_per_day || 20);
+  const usadas = Math.min(maxPagadas, Math.max(0, Number(state.playsHoy || 0)));
+  const restantes = Math.max(0, maxPagadas - usadas);
+
+  const cardP = $("#card-pagadas");
+  $("#rasca-limit").textContent = restantes;
+  $("#rasca-limit-total").textContent = `de ${maxPagadas}`;
+  const pct = maxPagadas > 0 ? Math.min(100, (usadas / maxPagadas) * 100) : 0;
+  $("#rasca-bar").style.width = pct + "%";
+  cardP.classList.remove("low", "zero");
+  if(restantes === 0) cardP.classList.add("zero");
+  else if(restantes <= 2) cardP.classList.add("low");
+
+  const maxFree = Number(c.free_plays_per_day || 0);
+  const cardF = $("#card-free");
+  if(maxFree > 0){
+    cardF.style.display = "";
+    const usadasFree = Math.min(maxFree, Math.max(0, Number(state.gratisHoy || 0)));
+    const restFree = Math.max(0, maxFree - usadasFree);
+    $("#rasca-free-limit").textContent = restFree;
+    $("#rasca-free-total").textContent = `de ${maxFree}`;
+    const pctF = maxFree > 0 ? Math.min(100, (usadasFree / maxFree) * 100) : 0;
+    $("#rasca-free-bar").style.width = pctF + "%";
+    cardF.classList.remove("zero");
+    if(restFree === 0) cardF.classList.add("zero");
+  } else {
+    cardF.style.display = "none";
+  }
+}
+
+/* ===== USER ===== */
+async function loadUserFromWorker(force=false){
+  if(!state.userId) return;
+  const key = `user_${state.userId}`;
+  const c = !force && cache.get(key, TTL.USER);
+  if(c){ state.user = { ...c, tokens: parseNum(c.tokens) }; renderUser(); return; }
+  try{
+    const data = await apiWorker(CFG.WORKER_MINIJUEGOS, "/user/me", { method: "GET" });
+    if(data.user){
+      state.user = {
+        id: data.user.id,
+        username: data.user.username,
+        tokens: parseNum(data.user.tokens),
+      };
+      state.economy = {
+        token_name: (data.user.token_name && String(data.user.token_name).trim()) || state.economy?.token_name || "Tokens",
+        token_symbol: (data.user.token_symbol && String(data.user.token_symbol).trim()) || state.economy?.token_symbol || "—",
+      };
+      cache.set("economy", state.economy);
+      cache.set(key, state.user);
+
+      // Opción B: contadores diarios desde /user/me
+      if (typeof data.jugadasHoy === "number") state.playsHoy = data.jugadasHoy;
+      if (typeof data.gratisHoy === "number") state.gratisHoy = data.gratisHoy;
+      if (state.rascaConfig) {
+        if (typeof data.max_plays_per_day === "number") state.rascaConfig.max_plays_per_day = data.max_plays_per_day;
+        if (typeof data.free_plays_per_day === "number") state.rascaConfig.free_plays_per_day = data.free_plays_per_day;
+      }
+
+      applyEconomy();   // arregla el bug del símbolo
+      renderUser();
+      return;
+    }
+  }catch(e){ console.warn("[loadUserFromWorker] falló:", e.message); }
+  const fb = cache.getAny(key);
+  if(fb){ state.user = { ...fb, tokens: parseNum(fb.tokens) }; renderUser(); return; }
+  if(!state.user) state.user = { id: state.userId, username: "Jugador", tokens: 0 };
+  renderUser();
+}
+
+function renderUser(){
+  if(!state.user) state.user = { id: state.userId, username: "Jugador", tokens: 0 };
+  $("#top-username").textContent = state.user.username || "Jugador";
+  $("#avatar").textContent = (state.user.username || "?").slice(0,1).toUpperCase();
+  $("#top-balance").textContent = fmt(state.user.tokens);
+  $("#user-balance").textContent = fmt(state.user.tokens);
+}
+
+/* ===== AUTH ===== */
+function setAuthTab(tab){
+  $$(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
+  $("#form-login").classList.toggle("hidden", tab !== "login");
+  $("#form-register").classList.toggle("hidden", tab !== "register");
+}
+$$("[data-pw-toggle]").forEach(btn => {
+  btn.onclick = () => {
+    const inp = btn.previousElementSibling;
+    inp.type = inp.type === "password" ? "text" : "password";
+    btn.textContent = inp.type === "password" ? "👁" : "🙈";
+  };
+});
+
+async function doLogin(e){
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const msg = $("#msg-login"); msg.textContent = "Entrando…"; msg.className = "msg";
+  const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+  try{
+    const data = await apiWorker(CFG.WORKER_AUTH, "/auth/login", {
+      auth: false,
+      body: { username: fd.get("username"), password: fd.get("password") },
+    });
+    state.token = data.token;
+    localStorage.setItem("cf_token", data.token);
+    cache.clearSession();
+    const p = decodeJwt(data.token);
+    state.userId = Number(p?.sub ?? p?.userId ?? p?.user_id);
+    if(!Number.isInteger(state.userId)) throw new Error("Token inválido");
+    await bootApp();
+  }catch(err){
+    msg.textContent = err.message; msg.className = "msg error"; btn.disabled = false;
+  }
+}
+
+async function doRegister(e){
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const msg = $("#msg-register");
+  if(fd.get("password") !== fd.get("password2")){
+    msg.textContent = "Las contraseñas no coinciden"; msg.className = "msg error"; return;
+  }
+  msg.textContent = "Creando cuenta…"; msg.className = "msg";
+  const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
+  try{
+    const data = await apiWorker(CFG.WORKER_AUTH, "/auth/register", {
+      auth: false,
+      body: { username: fd.get("username"), password: fd.get("password"), phone: fd.get("phone") },
+    });
+    state.token = data.token;
+    localStorage.setItem("cf_token", data.token);
+    cache.clearSession();
+    state.userId = Number(data.user?.id);
+    await bootApp();
+  }catch(err){
+    msg.textContent = err.message; msg.className = "msg error"; btn.disabled = false;
+  }
+}
+
+function logout(){
+  localStorage.removeItem("cf_token");
+  localStorage.removeItem("cfmg_ronda_activa");
+  cache.clearSession();
+  state.token = ""; state.userId = null; state.user = null; state.rondaActual = null;
+  state.playsHoy = 0; state.gratisHoy = 0;
+  hide($("#app")); show($("#auth-screen"));
+}
+
+/* ===== UI RASCA ===== */
+function resetRascaUI(){
+  state.rondaActual = null;
+  renderPlaceholderGrid();
+  $("#msg-rasca").textContent = "";
+  hide($("#btn-cta"));
+  hide($("#btn-reclamar"));
+}
+
+function renderPlaceholderGrid(){
+  const c = state.rascaConfig;
+  const n = c?.celdas ? Number(c.celdas) : 9;
+  const grid = $("#rasca-grid");
+  grid.classList.remove("dimmed");
+  grid.innerHTML = Array.from({ length: n }, (_, idx) => `
+    <button type="button" class="rasca-cell" data-idx="${idx}" disabled>
+      <span class="cell-face cell-back">?</span>
+      <span class="cell-face cell-front"></span>
+    </button>
+  `).join("");
+}
+
+function mostrarCTACentral(){
+  const cta = $("#btn-cta");
+  const grid = $("#rasca-grid");
+  if(!state.rascaConfig) { hide(cta); return; }
+  const c = state.rascaConfig;
+  const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+
+  const maxFree = Number(c.free_plays_per_day || 0);
+  const usadasFree = Number(state.gratisHoy || 0);
+  const restFree = Math.max(0, maxFree - usadasFree);
+
+  const maxPlays = Number(c.max_plays_per_day || 20);
+  const usadasPagas = Number(state.playsHoy || 0);
+  const restPlays = Math.max(0, maxPlays - usadasPagas);
+
+  if(!grid.innerHTML.trim()) renderPlaceholderGrid();
+  grid.classList.add("dimmed");
+  hide($("#btn-reclamar"));
+  show(cta);
+  cta.classList.remove("free");
+  cta.disabled = false;
+
+  if(maxFree > 0 && restFree > 0){
+    cta.classList.add("free");
+    $("#cta-main").textContent = "🎁 ¡GRATIS!";
+    $("#cta-sub").textContent = `Queda${restFree !== 1 ? "n" : ""} ${restFree} hoy`;
+    cta.dataset.mode = "free";
+  } else if(restPlays <= 0){
+    cta.disabled = true;
+    $("#cta-main").textContent = "🎫 Sin partidas hoy";
+    $("#cta-sub").textContent = "Vuelve mañana";
+    cta.dataset.mode = "disabled";
+  } else {
+    $("#cta-main").textContent = "🎫 Comprar tablero";
+    $("#cta-sub").textContent = `${fmt(c.costo)} ${sym}`;
+    cta.dataset.mode = "paid";
+  }
+}
+
+function renderRascaGrid(){
+  const grid = $("#rasca-grid");
+  const ronda = state.rondaActual;
+  if(!ronda || !ronda.secuencia?.length){ grid.innerHTML = ""; return; }
+  grid.innerHTML = ronda.secuencia.map((celda, idx) => {
+    const revelada = ronda.celdasReveladas.includes(idx);
+    let cls = "";
+    let frontHtml = `<span class="rasca-icon">🎫</span>`;
+    if(revelada){
+      if(celda.tipo === "premio" && celda.valor > 0){
+        cls = "revealed premio";
+        frontHtml = `<span class="rasca-val">+${fmt(celda.valor)}</span><span class="rasca-lbl">Premio</span>`;
+      } else if(celda.tipo === "vacio"){
+        cls = "revealed vacio";
+        frontHtml = `<span class="rasca-icon">😮</span><span class="rasca-lbl">Casi</span>`;
+      } else {
+        cls = "revealed nada";
+        frontHtml = `<span class="rasca-icon">😓</span><span class="rasca-lbl">Suerte</span>`;
+      }
+    }
+    return `
+      <button type="button" class="rasca-cell ${cls}" data-idx="${idx}">
+        <span class="cell-face cell-back">?</span>
+        <span class="cell-face cell-front">${frontHtml}</span>
+      </button>`;
+  }).join("");
+  $$(".rasca-cell", grid).forEach(btn => {
+    btn.onclick = () => revelarCelda(Number(btn.dataset.idx));
+  });
+}
+
+function revelarCelda(idx){
+  const ronda = state.rondaActual;
+  if(!ronda) return;
+  if(ronda.celdasReveladas.includes(idx)) return;
+  const celda = ronda.secuencia[idx];
+  const esPremio = celda.tipo === "premio" && celda.valor > 0;
+  const esVacio = celda.tipo === "vacio";
+
+  const cellEl = document.querySelector(`.rasca-cell[data-idx="${idx}"]`);
+
+  SoundLibrary.play("tap");
+
+  if(cellEl){
+    cellEl.classList.add("tapping");
+    setTimeout(() => cellEl.classList.remove("tapping"), 180);
+  }
+
+  setTimeout(() => {
+    ronda.celdasReveladas.push(idx);
+    guardarRondaLocal();
+    renderRascaGrid();
+
+    const newEl = document.querySelector(`.rasca-cell[data-idx="${idx}"]`);
+    if(newEl){
+      newEl.classList.add("tapReveal");
+      setTimeout(() => newEl.classList.remove("tapReveal"), 800);
+    }
+
+    if(esPremio){
+      SoundLibrary.play("revealPremio");
+      if(newEl) lanzarParticulas(newEl, 10, "#f5b727");
+      lanzarConfetti(22);
+    } else if(esVacio){
+      SoundLibrary.play("revealVacio");
+      if(newEl) lanzarParticulas(newEl, 6, "#38bdf8");
+    } else {
+      SoundLibrary.play("revealNada");
+    }
+
+    if(ronda.celdasReveladas.length === ronda.secuencia.length){
+      setTimeout(() => {
+        const premioTotal = ronda.secuencia.reduce((s,c) => s + (Number(c.valor)||0), 0);
+        if(premioTotal > 0){
+          SoundLibrary.play("win");
+          lanzarConfetti(55);
+        } else {
+          SoundLibrary.play("lose");
+        }
+        mostrarReclamar();
+      }, 400);
+    }
+  }, 200);
+}
+
+function mostrarReclamar(){
+  const grid = $("#rasca-grid");
+  const cta = $("#btn-cta");
+  grid.classList.add("dimmed");
+  hide(cta);
+  show($("#btn-reclamar"));
+}
+
+function guardarRondaLocal(){
+  const r = state.rondaActual;
+  if(!r){ localStorage.removeItem("cfmg_ronda_activa"); return; }
+  localStorage.setItem("cfmg_ronda_activa", JSON.stringify({ ...r, savedAt: Date.now() }));
+}
+
+function recuperarRondaActiva(){
+  try{
+    const raw = localStorage.getItem("cfmg_ronda_activa");
+    if(!raw) return;
+    const r = JSON.parse(raw);
+    if(Date.now() - (r.savedAt || 0) > 3600 * 1000){
+      localStorage.removeItem("cfmg_ronda_activa");
+      return;
+    }
+    if(!r.rondaId || !Array.isArray(r.secuencia)) return;
+    state.rondaActual = r;
+    $("#rasca-grid").classList.remove("dimmed");
+    hide($("#btn-cta"));
+    renderRascaGrid();
+    if(r.celdasReveladas.length === r.secuencia.length){
+      const premioTotal = r.secuencia.reduce((s,c) => s + (Number(c.valor)||0), 0);
+      if(premioTotal > 0) { SoundLibrary.play("win"); lanzarConfetti(55); }
+      mostrarReclamar();
+    }
+  }catch{}
+}
+
+async function comprarRasca(gratis = false){
+  const cta = $("#btn-cta");
+  const msg = $("#msg-rasca");
+  cta.disabled = true;
+  msg.textContent = gratis ? "Generando ticket gratis…" : "Comprando tablero…";
+  msg.className = "msg";
+  try{
+    const data = await apiWorker(CFG.WORKER_MINIJUEGOS, "/minijuego/rasca/iniciar", {
+      body: { gratis: Boolean(gratis) },
+    });
+    state.rondaActual = {
+      rondaId: String(data.rondaId),
+      secuencia: data.secuencia || [],
+      celdasReveladas: [],
+      costo: data.costo,
+      gratis: Boolean(gratis),
+    };
+    guardarRondaLocal();
+    state.playsHoy = Number(data.jugadasHoy || 0);
+    state.gratisHoy = Number(data.gratisHoy || 0);
+    setBalance(Number(data.nuevoSaldo || 0));
+    hide(cta);
+    hide($("#btn-reclamar"));
+    $("#rasca-grid").classList.remove("dimmed");
+    renderRascaGrid();
+    actualizarLimitesUI();
+    msg.textContent = gratis ? "¡Ticket gratis! Rasca las celdas." : "¡Tablero comprado! Rasca las celdas.";
+    msg.className = "msg ok";
+    toast(gratis ? "Ticket gratis" : "Tablero comprado");
+    SoundLibrary.play("buy");
+  }catch(err){
+    const msgErr = String(err.message || "");
+    if (/gratis|gastaste|límite|limite|diario/i.test(msgErr)) {
+      actualizarLimitesUI();
+    }
+    msg.textContent = err.message; msg.className = "msg error";
+    toast(err.message, true);
+    mostrarCTACentral();
+  }
+}
+
+async function reclamarPremio(){
+  const btn = $("#btn-reclamar");
+  const msg = $("#msg-rasca");
+  const ronda = state.rondaActual;
+  if(!ronda) return;
+  btn.disabled = true;
+  msg.textContent = "Reclamando…"; msg.className = "msg";
+  SoundLibrary.play("click");
+  try{
+    const data = await apiWorker(CFG.WORKER_MINIJUEGOS, "/minijuego/rasca/reclamar", {
+      body: { rondaId: ronda.rondaId },
+    });
+    setBalance(Number(data.nuevoSaldo || 0));
+    state.rondaActual = null;
+    localStorage.removeItem("cfmg_ronda_activa");
+    hide(btn);
+    btn.disabled = false;
+    const premio = Number(data.premioPagado || 0);
+    const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
+    msg.textContent = premio > 0
+      ? `¡Ganaste ${fmt(premio)} ${sym}!`
+      : "No hubo premio esta vez.";
+    msg.className = premio > 0 ? "msg ok" : "msg";
+    toast(premio > 0 ? `¡Premio de ${fmt(premio)} ${sym}!` : "Sin premio", premio > 0 ? false : true);
+    if(premio > 0){ SoundLibrary.play("win"); lanzarConfetti(70); }
+    else SoundLibrary.play("lose");
+
+    if (typeof data.jugadasHoy === "number") state.playsHoy = data.jugadasHoy;
+    if (typeof data.gratisHoy === "number") state.gratisHoy = data.gratisHoy;
+
+    actualizarLimitesUI();
+
+    renderPlaceholderGrid();
+    mostrarCTACentral();
+  }catch(err){
+    msg.textContent = err.message; msg.className = "msg error";
+    toast(err.message, true);
+    btn.disabled = false;
+  }
+}
+
+/* ===== BOOT (directo al juego) ===== */
+async function bootApp(){
+  hide($("#auth-screen")); show($("#app"));
+  if(!state.user) state.user = { id: state.userId, username: "Jugador", tokens: 0 };
+  const cu = cache.getAny(`user_${state.userId}`);
+  if(cu){ cu.tokens = parseNum(cu.tokens); state.user = cu; }
+  renderUser();
+
+  await Promise.all([
+    loadBranding(),
+    loadUserFromWorker(false),
+    loadRascaConfig(),
+  ]);
+
+  if(!state.economy) await loadEconomy();
+
+  // Aplicar economía (símbolo real) y estado de límites
+  applyEconomy();
+  resetRascaUI();
+  actualizarLimitesUI();
+  mostrarCTACentral();
+  recuperarRondaActiva();
+}
+
+/* ===== MUTE ===== */
+function actualizarBotonMute(){
+  const btn = $("#nav-mute");
+  if(!btn) return;
+  if(SoundLibrary.isMuted()){ btn.textContent = "🔇"; btn.classList.add("muted"); }
+  else { btn.textContent = "🔊"; btn.classList.remove("muted"); }
+}
+$("#nav-mute").onclick = () => {
+  SoundLibrary.setMuted(!SoundLibrary.isMuted());
+  actualizarBotonMute();
+};
+actualizarBotonMute();
+
+/* ===== EVENTOS ===== */
+$$(".tab").forEach(t => t.onclick = () => setAuthTab(t.dataset.tab));
+$("#form-login").onsubmit = doLogin;
+$("#form-register").onsubmit = doRegister;
+$("#nav-logout").onclick = logout;
+$("#btn-user-chip").onclick = () => window.location.reload();
+$("#btn-cta").onclick = () => {
+  const mode = $("#btn-cta").dataset.mode;
+  if(mode === "free") comprarRasca(true);
+  else if(mode === "paid") comprarRasca(false);
+};
+$("#btn-reclamar").onclick = reclamarPremio;
+
+/* ===== INIT ===== */
+(async function init(){
+  await loadBranding();
+  if(!state.token) return;
+  if(isJwtExpired(state.token)){ logout(); return; }
+  const p = decodeJwt(state.token);
+  state.userId = Number(p?.sub ?? p?.userId ?? p?.user_id);
+  if(Number.isInteger(state.userId)) await bootApp();
+  else logout();
+})();
+</script>
+</body>
+</html>
