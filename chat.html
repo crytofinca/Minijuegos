@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chat Casino Asere</title>
+  <style>
+    :root {
+      --bg: #080511;
+      --header: #120b26;
+      --panel: #180f33;
+      --panel-2: #0c0719;
+      --border: rgba(192, 132, 252, 0.22);
+      --gold: #fbbf24;
+      --gold-dark: #160c26;
+      --text: #f8f5ff;
+      --muted: #a696d4;
+      --green: #25d366;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      height: 100dvh;
+      overflow-x: hidden;
+      overflow-y: hidden;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(rgba(192, 132, 252, 0.08) 1px, transparent 1px),
+        radial-gradient(420px 200px at 50% 0%, rgba(168, 85, 247, 0.16), transparent 70%);
+      background-size: 18px 18px, 100% 100%;
+      color: var(--text);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    header {
+      width: 100%;
+      padding: 8px 10px 8px 54px;
+      background: var(--header);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+      z-index: 6;
+    }
+
+    .row-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .brand-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .room-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .status-txt {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fde68a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .actions-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .online-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(37, 211, 102, 0.14);
+      border: 1px solid rgba(37, 211, 102, 0.35);
+      color: #86efac;
+      white-space: nowrap;
+    }
+
+    .online-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+    }
+
+    .icon-pill {
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(192, 132, 252, 0.34);
+      color: #efe2ff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .icon-pill.active {
+      background: rgba(251, 191, 36, 0.22);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .icon-pill:active {
+      transform: scale(0.95);
+    }
+
+    .row-sub {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .nick-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--panel-2);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 9px;
+      padding: 3px 8px;
+      max-width: 155px;
+      width: 100%;
+    }
+
+    .nick-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .nick-wrap input {
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .nick-wrap:focus-within {
+      border-color: var(--gold);
+    }
+
+    .storage-pill {
+      font-size: 10px;
+      font-weight: 800;
+      color: #c4b5fd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .storage-pill.warn {
+      color: #fca5a5;
+    }
+
+    #typingTopBar {
+      width: 100%;
+      min-height: 20px;
+      padding: 3px 12px;
+      background: rgba(18, 11, 38, 0.85);
+      border-bottom: 1px solid rgba(192, 132, 252, 0.12);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #d8b4fe;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #typingTopBar:empty {
+      display: none;
+    }
+
+    .pinned-bar {
+      width: 100%;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: rgba(25, 16, 52, 0.96);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+      cursor: pointer;
+      flex-shrink: 0;
+      min-width: 0;
+    }
+
+    .pinned-bar.visible {
+      display: flex;
+    }
+
+    .pinned-content {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .pinned-texts {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .pinned-label {
+      font-size: 9.5px;
+      font-weight: 900;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .pinned-preview {
+      font-size: 12px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pinned-unpin {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 4px 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    #mensajes {
+      width: 100%;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 10px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-height: 0;
+    }
+
+    .bubble-wrap {
+      display: flex;
+      flex-direction: column;
+      max-width: 86%;
+      min-width: 0;
+      border-radius: 14px;
+      transition: background 0.2s ease, outline 0.2s ease;
+    }
+
+    .bubble-wrap.highlight {
+      outline: 2px solid var(--gold);
+      background: rgba(251, 191, 36, 0.14);
+    }
+
+    .bubble-wrap.mine {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .bubble-wrap.other {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .badges-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin: 0 6px 2px;
+      font-size: 11px;
+      font-weight: 800;
+      max-width: 100%;
+    }
+
+    .author-label {
+      color: #c084fc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tag-pin, .tag-star {
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .bubble {
+      padding: 8px 11px 7px 12px;
+      border-radius: 14px;
+      font-size: 14.5px;
+      line-height: 1.38;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-width: 100%;
+    }
+
+    .bubble-wrap.other .bubble {
+      background: #1b1138;
+      border: 1px solid rgba(192, 132, 252, 0.24);
+      border-top-left-radius: 3px;
+      color: var(--text);
+    }
+
+    .bubble-wrap.mine .bubble {
+      background: linear-gradient(145deg, #fcd34d, #f59e0b);
+      border: 1px solid rgba(254, 240, 138, 0.6);
+      border-top-right-radius: 3px;
+      color: var(--gold-dark);
+      font-weight: 600;
+    }
+
+    .quote-box {
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.28;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-width: 100%;
+    }
+
+    .bubble-wrap.other .quote-box {
+      background: rgba(12, 7, 25, 0.65);
+      border-left: 3px solid var(--gold);
+      color: #e9d5ff;
+    }
+
+    .bubble-wrap.mine .quote-box {
+      background: rgba(22, 12, 38, 0.16);
+      border-left: 3px solid #2c1604;
+      color: #160c26;
+    }
+
+    .quote-author {
+      font-size: 10.5px;
+      font-weight: 900;
+    }
+
+    .quote-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 200px;
+    }
+
+    .msg-main-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 7px;
+    }
+
+    .msg-text {
+      flex: 1 1 auto;
+      min-width: 55px;
+      font-size: 14.5px;
+    }
+
+    .meta-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-left: auto;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .bubble-wrap.other .meta-inline {
+      color: var(--muted);
+    }
+
+    .bubble-wrap.mine .meta-inline {
+      color: #2c1604;
+    }
+
+    .check {
+      letter-spacing: -2px;
+      font-weight: 900;
+    }
+
+    .check.sent {
+      opacity: 0.6;
+    }
+
+    .check.delivered {
+      opacity: 1;
+    }
+
+    .reactions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 3px;
+      padding: 0 2px;
+      max-width: 100%;
+    }
+
+    .reaction-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(24, 15, 51, 0.94);
+      border: 1px solid rgba(192, 132, 252, 0.32);
+      color: #f8f5ff;
+      cursor: pointer;
+    }
+
+    .reaction-chip.active {
+      background: rgba(251, 191, 36, 0.22);
+      border-color: var(--gold);
+      color: #fde68a;
+    }
+
+    .sistema {
+      align-self: center;
+      max-width: 94%;
+      background: rgba(251, 191, 36, 0.09);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      color: #fde68a;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      text-align: center;
+    }
+
+    .scroll-bottom-btn {
+      position: fixed;
+      right: 12px;
+      bottom: 66px;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: #1d123d;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 11.5px;
+      font-weight: 900;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+    }
+
+    .scroll-bottom-btn.visible {
+      display: inline-flex;
+    }
+
+    .action-menu {
+      position: fixed;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 14px;
+      background: #1a1136;
+      border: 1px solid var(--gold);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
+      width: min(260px, calc(100vw - 20px));
+    }
+
+    .action-menu.open {
+      display: flex;
+    }
+
+    .emoji-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+    }
+
+    .reaction-opt {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      font-size: 17px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .reaction-opt:active {
+      transform: scale(1.18);
+      background: rgba(251, 191, 36, 0.18);
+    }
+
+    .msg-actions-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      border-top: 1px solid rgba(192, 132, 252, 0.2);
+      padding-top: 6px;
+    }
+
+    .msg-act-btn {
+      background: rgba(12, 7, 25, 0.85);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .msg-act-btn.danger {
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.35);
+      grid-column: span 2;
+    }
+
+    .reply-composer {
+      width: 100%;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: #150d2e;
+      border-top: 1px solid rgba(251, 191, 36, 0.3);
+      flex-shrink: 0;
+      min-width: 0;
+    }
+
+    .reply-composer.visible {
+      display: flex;
+    }
+
+    .reply-composer-info {
+      border-left: 3px solid var(--gold);
+      padding-left: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .reply-composer-author {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .reply-composer-text {
+      font-size: 11.5px;
+      color: #e9d5ff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .reply-cancel-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+      padding: 4px 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    form {
+      width: 100%;
+      padding: 7px 10px 10px;
+      background: #100a22;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      flex-shrink: 0;
+      min-width: 0;
+    }
+
+    form input {
+      flex: 1;
+      min-width: 0;
+      background: var(--panel-2);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 999px;
+      font-size: 14.5px;
+      outline: none;
+    }
+
+    form input:focus {
+      border-color: var(--gold);
+    }
+
+    form button {
+      flex-shrink: 0;
+      background: linear-gradient(145deg, #fcd34d, #f59e0b);
+      color: #140a24;
+      border: none;
+      border-radius: 999px;
+      padding: 0 14px;
+      height: 38px;
+      font-weight: 900;
+      font-size: 12.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    }
+
+    form button:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="row-top">
+      <div class="brand-status">
+        <span class="room-title">💬 ASERE</span>
+        <span class="status-txt" id="estado">Conectando...</span>
+      </div>
+      <div class="actions-group">
+        <button type="button" class="icon-pill" id="soundToggleBtn" title="Activar/silenciar sonidos">🔊</button>
+        <button type="button" class="icon-pill" id="starFilterBtn" title="Ver solo marcados">⭐</button>
+        <button type="button" class="icon-pill" id="clearChatBtn" title="Limpiar no fijados/marcados">Limpiar</button>
+        <div class="online-badge">
+          <span class="online-dot"></span>
+          <span id="onlineCount">1</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row-sub">
+      <div class="nick-wrap">
+        <span class="nick-label">Apodo:</span>
+        <input id="apodo" type="text" maxlength="18" placeholder="Asere" />
+      </div>
+      <span class="storage-pill" id="storageStatus">Local: comprobando...</span>
+    </div>
+  </header>
+
+  <div id="typingTopBar"></div>
+
+  <div class="pinned-bar" id="pinnedBar" title="Toca para ir al fijado">
+    <div class="pinned-content" id="pinnedJumpBtn">
+      <span>📌</span>
+      <div class="pinned-texts">
+        <div class="pinned-label" id="pinnedLabel">Fijado</div>
+        <div class="pinned-preview" id="pinnedPreview"></div>
+      </div>
+    </div>
+    <button type="button" class="pinned-unpin" id="pinnedUnpinBtn" title="Desfijar">✕</button>
+  </div>
+
+  <div id="mensajes"></div>
+
+  <button type="button" class="scroll-bottom-btn" id="scrollBottomBtn">
+    <span>↓</span>
+    <span id="scrollBottomLabel">Abajo</span>
+  </button>
+
+  <div class="reply-composer" id="replyComposer">
+    <div class="reply-composer-info">
+      <div class="reply-composer-author" id="replyComposerAuthor"></div>
+      <div class="reply-composer-text" id="replyComposerText"></div>
+    </div>
+    <button type="button" class="reply-cancel-btn" id="replyCancelBtn" title="Cancelar">✕</button>
+  </div>
+
+  <div class="action-menu" id="actionMenu" role="menu">
+    <div class="emoji-strip" id="emojiStrip"></div>
+    <div class="msg-actions-row">
+      <button type="button" class="msg-act-btn" id="actReply">↩️ Responder</button>
+      <button type="button" class="msg-act-btn" id="actPin">📌 Fijar</button>
+      <button type="button" class="msg-act-btn" id="actStar">⭐ Marcar</button>
+      <button type="button" class="msg-act-btn" id="actCopy">📋 Copiar</button>
+      <button type="button" class="msg-act-btn danger" id="actDelete">🗑️ Borrar mensaje</button>
+    </div>
+  </div>
+
+  <form id="formChat">
+    <input id="texto" type="text" maxlength="160" placeholder="Escribe aquí..." autocomplete="off" required />
+    <button type="submit">Enviar</button>
+  </form>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@ably/pubsub-device@3";
+
+    const ABLY_KEY = "aPnUMw.8V_eag:pfIiU4MM2ZgGh-gxYiBJUmtPYbF4VSYo08yV1KwX98Y";
+    const CANAL_NOMBRE = "casino-asere-sala";
+    const STORAGE_KEY = "ca_wa_chat_v3";
+    const CID_KEY = "ca_chat_cid";
+    const NICK_KEY = "ca_chat_apodo";
+    const SOUND_KEY = "ca_chat_sound_v1";
+    const MAX_STORED = 100;
+    const EMOJIS_REACCION = ["🔥", "😂", "🍀", "👏", "❤️", "👀"];
+
+    const estadoEl = document.getElementById("estado");
+    const mensajesEl = document.getElementById("mensajes");
+    const apodoEl = document.getElementById("apodo");
+    const storageStatusEl = document.getElementById("storageStatus");
+    const formEl = document.getElementById("formChat");
+    const textoEl = document.getElementById("texto");
+    const onlineCountEl = document.getElementById("onlineCount");
+    const typingTopBarEl = document.getElementById("typingTopBar");
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+    const starFilterBtn = document.getElementById("starFilterBtn");
+    const clearChatBtn = document.getElementById("clearChatBtn");
+    const actionMenuEl = document.getElementById("actionMenu");
+    const emojiStripEl = document.getElementById("emojiStrip");
+    const actReplyBtn = document.getElementById("actReply");
+    const actPinBtn = document.getElementById("actPin");
+    const actStarBtn = document.getElementById("actStar");
+    const actCopyBtn = document.getElementById("actCopy");
+    const actDeleteBtn = document.getElementById("actDelete");
+    const pinnedBarEl = document.getElementById("pinnedBar");
+    const pinnedJumpBtn = document.getElementById("pinnedJumpBtn");
+    const pinnedUnpinBtn = document.getElementById("pinnedUnpinBtn");
+    const pinnedLabelEl = document.getElementById("pinnedLabel");
+    const pinnedPreviewEl = document.getElementById("pinnedPreview");
+    const replyComposerEl = document.getElementById("replyComposer");
+    const replyComposerAuthorEl = document.getElementById("replyComposerAuthor");
+    const replyComposerTextEl = document.getElementById("replyComposerText");
+    const replyCancelBtn = document.getElementById("replyCancelBtn");
+    const scrollBottomBtn = document.getElementById("scrollBottomBtn");
+    const scrollBottomLabelEl = document.getElementById("scrollBottomLabel");
+
+    window.__CA_CHAT_MEM__ = window.__CA_CHAT_MEM__ || {
+      cid: null,
+      nick: "",
+      sound: true,
+      data: { messages: [], pinnedIds: [], starredIds: [], reactions: {} }
+    };
+
+    let localStorageOk = false;
+    let lastStorageError = "";
+
+    function probarLocalStorage() {
+      try {
+        const probeKey = "__ca_ls_test__";
+        window.localStorage.setItem(probeKey, "1");
+        window.localStorage.removeItem(probeKey);
+        localStorageOk = true;
+        lastStorageError = "";
+        storageStatusEl.textContent = "Local: activo";
+        storageStatusEl.classList.remove("warn");
+        return true;
+      } catch (err) {
+        localStorageOk = false;
+        lastStorageError = err?.message || String(err);
+        storageStatusEl.textContent = "Local: bloqueado";
+        storageStatusEl.classList.add("warn");
+        return false;
+      }
+    }
+
+    function setPref(key, val, memField) {
+      window.__CA_CHAT_MEM__[memField] = val;
+      try {
+        window.localStorage.setItem(key, String(val));
+      } catch (_) {}
+    }
+
+    function getPref(key, fallback, memField) {
+      try {
+        const v = window.localStorage.getItem(key);
+        if (v !== null) {
+          window.__CA_CHAT_MEM__[memField] = v;
+          return v;
+        }
+      } catch (_) {}
+      return window.__CA_CHAT_MEM__[memField] ?? fallback;
+    }
+
+    let soundEnabled = getPref(SOUND_KEY, "1", "sound") !== "0";
+    let audioCtx = null;
+
+    function actualizarBotonSonido() {
+      soundToggleBtn.textContent = soundEnabled ? "🔊" : "🔇";
+      soundToggleBtn.classList.toggle("active", soundEnabled);
+    }
+
+    function playTone({ freqStart, freqEnd, duration, type = "sine", gainPeak = 0.08, delay = 0 }) {
+      if (!soundEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, now);
+        if (freqEnd && freqEnd !== freqStart) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + duration);
+        }
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (_) {}
+    }
+
+    function sonarEnvio() {
+      playTone({ freqStart: 520, freqEnd: 780, duration: 0.09, type: "triangle", gainPeak: 0.07 });
+    }
+
+    function sonarLlegada() {
+      playTone({ freqStart: 660, freqEnd: 880, duration: 0.08, type: "sine", gainPeak: 0.075, delay: 0 });
+      playTone({ freqStart: 880, freqEnd: 1046, duration: 0.11, type: "sine", gainPeak: 0.07, delay: 0.075 });
+    }
+
+    soundToggleBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      setPref(SOUND_KEY, soundEnabled ? "1" : "0", "sound");
+      actualizarBotonSonido();
+      if (soundEnabled) sonarEnvio();
+    });
+
+    actualizarBotonSonido();
+
+    let clientId = getPref(CID_KEY, "", "cid");
+    if (!clientId) {
+      clientId = "asere_" + Math.random().toString(36).slice(2, 10);
+      setPref(CID_KEY, clientId, "cid");
+    }
+
+    apodoEl.value = getPref(NICK_KEY, "", "nick");
+
+    let storeData = {
+      messages: [],
+      pinnedIds: [],
+      starredIds: [],
+      reactions: {}
+    };
+
+    let selectedMsgId = null;
+    let activeReply = null;
+    let onlyStarredFilter = false;
+    let pinnedCycleIndex = 0;
+    let unreadBelowCount = 0;
+    let channel = null;
+
+    function guardarStorage(avisarSiFalla = false) {
+      window.__CA_CHAT_MEM__.data = {
+        messages: [...storeData.messages],
+        pinnedIds: [...storeData.pinnedIds],
+        starredIds: [...storeData.starredIds],
+        reactions: JSON.parse(JSON.stringify(storeData.reactions))
+      };
+
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(storeData));
+        localStorageOk = true;
+        storageStatusEl.textContent = `Local: ${storeData.messages.length} msg`;
+        storageStatusEl.classList.remove("warn");
+      } catch (err) {
+        localStorageOk = false;
+        lastStorageError = err?.message || String(err);
+        storageStatusEl.textContent = "Local: error";
+        storageStatusEl.classList.add("warn");
+        if (avisarSiFalla) {
+          pintarAviso("Aviso localStorage: " + lastStorageError + " (usando respaldo de sesión)");
+        }
+      }
+    }
+
+    function cargarStorage() {
+      let raw = null;
+      try {
+        raw = window.localStorage.getItem(STORAGE_KEY);
+      } catch (err) {
+        localStorageOk = false;
+        lastStorageError = err?.message || String(err);
+      }
+
+      if (!raw && window.__CA_CHAT_MEM__?.data?.messages?.length) {
+        const mem = window.__CA_CHAT_MEM__.data;
+        storeData.messages = mem.messages.slice(-MAX_STORED);
+        storeData.pinnedIds = [...(mem.pinnedIds || [])];
+        storeData.starredIds = [...(mem.starredIds || [])];
+        storeData.reactions = { ...(mem.reactions || {}) };
+        return;
+      }
+
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          storeData.messages = Array.isArray(parsed.messages) ? parsed.messages.slice(-MAX_STORED) : [];
+          storeData.pinnedIds = Array.isArray(parsed.pinnedIds) ? parsed.pinnedIds : [];
+          storeData.starredIds = Array.isArray(parsed.starredIds) ? parsed.starredIds : [];
+          storeData.reactions = parsed.reactions && typeof parsed.reactions === "object" ? parsed.reactions : {};
+          window.__CA_CHAT_MEM__.data = {
+            messages: [...storeData.messages],
+            pinnedIds: [...storeData.pinnedIds],
+            starredIds: [...storeData.starredIds],
+            reactions: JSON.parse(JSON.stringify(storeData.reactions))
+          };
+        }
+      } catch (_) {}
+    }
+
+    storageStatusEl.addEventListener("click", () => {
+      if (localStorageOk) {
+        pintarAviso(`localStorage activo (${storeData.messages.length} mensajes guardados)`);
+      } else {
+        pintarAviso("localStorage no disponible aquí: " + (lastStorageError || "revisa permisos de WebView/navegador"));
+      }
+    });
+
+    function obtenerApodo() {
+      return (apodoEl.value.trim() || "Jugador").slice(0, 18);
+    }
+
+    function horaCorta(ts) {
+      const d = new Date(ts || Date.now());
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function estaCercaDelFinal() {
+      return mensajesEl.scrollHeight - mensajesEl.scrollTop - mensajesEl.clientHeight < 90;
+    }
+
+    function actualizarBotonScroll() {
+      if (estaCercaDelFinal()) {
+        unreadBelowCount = 0;
+        scrollBottomBtn.classList.remove("visible");
+      } else {
+        scrollBottomBtn.classList.add("visible");
+        scrollBottomLabelEl.textContent = unreadBelowCount > 0 ? `${unreadBelowCount} ↓` : "Abajo";
+      }
+    }
+
+    function irAlFinal() {
+      unreadBelowCount = 0;
+      scrollBottomBtn.classList.remove("visible");
+      mensajesEl.scrollTop = mensajesEl.scrollHeight;
+    }
+
+    mensajesEl.addEventListener("scroll", actualizarBotonScroll);
+    scrollBottomBtn.addEventListener("click", irAlFinal);
+
+    function cerrarMenuAcciones() {
+      actionMenuEl.classList.remove("open");
+      selectedMsgId = null;
+    }
+
+    function establecerRespuesta(msg) {
+      if (!msg) {
+        activeReply = null;
+        replyComposerEl.classList.remove("visible");
+        return;
+      }
+      activeReply = {
+        id: msg.id,
+        autor: msg.autor || "Jugador",
+        texto: msg.texto || ""
+      };
+      replyComposerAuthorEl.textContent = `Respondiendo a ${activeReply.autor}`;
+      replyComposerTextEl.textContent = activeReply.texto;
+      replyComposerEl.classList.add("visible");
+      textoEl.focus();
+    }
+
+    replyCancelBtn.addEventListener("click", () => establecerRespuesta(null));
+
+    function resaltarMensaje(msgId) {
+      if (!msgId) return;
+      if (onlyStarredFilter && !storeData.starredIds.includes(msgId)) {
+        onlyStarredFilter = false;
+        starFilterBtn.classList.remove("active");
+        restaurarHistorial();
+      }
+      const wrap = mensajesEl.querySelector(`[data-msg-id="${CSS.escape(msgId)}"]`);
+      if (!wrap) return;
+      wrap.scrollIntoView({ behavior: "smooth", block: "center" });
+      wrap.classList.add("highlight");
+      setTimeout(() => wrap.classList.remove("highlight"), 1200);
+    }
+
+    function actualizarBarraFijados() {
+      const validPins = storeData.pinnedIds.filter((id) =>
+        storeData.messages.some((m) => m.id === id)
+      );
+      if (validPins.length !== storeData.pinnedIds.length) {
+        storeData.pinnedIds = validPins;
+        guardarStorage();
+      }
+
+      if (!validPins.length) {
+        pinnedBarEl.classList.remove("visible");
+        pinnedCycleIndex = 0;
+        return;
+      }
+
+      pinnedCycleIndex = pinnedCycleIndex % validPins.length;
+      const pinId = validPins[pinnedCycleIndex];
+      const msg = storeData.messages.find((m) => m.id === pinId);
+      if (!msg) {
+        pinnedBarEl.classList.remove("visible");
+        return;
+      }
+
+      pinnedBarEl.classList.add("visible");
+      pinnedLabelEl.textContent = validPins.length > 1
+        ? `Fijado (${pinnedCycleIndex + 1}/${validPins.length})`
+        : "Fijado";
+      pinnedPreviewEl.textContent = `${msg.autor}: ${msg.texto}`;
+    }
+
+    function refrescarBadgesMensaje(msgId) {
+      const wrap = mensajesEl.querySelector(`[data-msg-id="${CSS.escape(msgId)}"]`);
+      if (!wrap) return;
+      const msg = storeData.messages.find((m) => m.id === msgId);
+      if (!msg) return;
+
+      const isPinned = storeData.pinnedIds.includes(msgId);
+      const isStarred = storeData.starredIds.includes(msgId);
+
+      let badges = wrap.querySelector(".badges-top");
+      if (!badges) {
+        badges = document.createElement("div");
+        badges.className = "badges-top";
+        wrap.insertBefore(badges, wrap.firstChild);
+      }
+
+      badges.innerHTML = "";
+      if (!msg.esMio) {
+        const author = document.createElement("span");
+        author.className = "author-label";
+        author.textContent = msg.autor || "Jugador";
+        badges.appendChild(author);
+      }
+      if (isPinned) {
+        const pinTag = document.createElement("span");
+        pinTag.className = "tag-pin";
+        pinTag.textContent = "📌";
+        badges.appendChild(pinTag);
+      }
+      if (isStarred) {
+        const starTag = document.createElement("span");
+        starTag.className = "tag-star";
+        starTag.textContent = "⭐";
+        badges.appendChild(starTag);
+      }
+    }
+
+    function renderizarReacciones(msgId) {
+      const wrap = mensajesEl.querySelector(`[data-msg-id="${CSS.escape(msgId)}"]`);
+      if (!wrap) return;
+
+      let row = wrap.querySelector(".reactions-row");
+      const rxObj = storeData.reactions[msgId] || {};
+      const entries = Object.entries(rxObj).filter(([, list]) => Array.isArray(list) && list.length > 0);
+
+      if (!entries.length) {
+        if (row) row.remove();
+        return;
+      }
+
+      if (!row) {
+        row = document.createElement("div");
+        row.className = "reactions-row";
+        wrap.appendChild(row);
+      }
+
+      row.innerHTML = "";
+      for (const [emoji, list] of entries) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        const yoReaccione = list.includes(clientId);
+        chip.className = "reaction-chip" + (yoReaccione ? " active" : "");
+        chip.textContent = `${emoji} ${list.length}`;
+        chip.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          cerrarMenuAcciones();
+          await alternarReaccion(msgId, emoji);
+        });
+        row.appendChild(chip);
+      }
+    }
+
+    function aplicarEventoReaccion({ msgId, emoji, senderId, quitar }) {
+      if (!msgId || !emoji || !senderId) return;
+      if (!storeData.reactions[msgId]) storeData.reactions[msgId] = {};
+      const rx = storeData.reactions[msgId];
+      const setIds = new Set(Array.isArray(rx[emoji]) ? rx[emoji] : []);
+
+      if (quitar) {
+        setIds.delete(senderId);
+      } else {
+        setIds.add(senderId);
+      }
+
+      if (setIds.size === 0) {
+        delete rx[emoji];
+      } else {
+        rx[emoji] = [...setIds];
+      }
+
+      if (Object.keys(rx).length === 0) {
+        delete storeData.reactions[msgId];
+      }
+
+      guardarStorage();
+      renderizarReacciones(msgId);
+    }
+
+    async function alternarReaccion(msgId, emoji) {
+      const list = storeData.reactions[msgId]?.[emoji] || [];
+      const quitar = list.includes(clientId);
+      aplicarEventoReaccion({ msgId, emoji, senderId: clientId, quitar });
+
+      if (channel) {
+        try {
+          await channel.publish("reaction", {
+            msgId,
+            emoji,
+            senderId: clientId,
+            quitar
+          });
+        } catch (_) {}
+      }
+    }
+
+    function alternarFijar(msgId) {
+      if (!msgId) return;
+      const idx = storeData.pinnedIds.indexOf(msgId);
+      if (idx >= 0) {
+        storeData.pinnedIds.splice(idx, 1);
+      } else {
+        storeData.pinnedIds.push(msgId);
+      }
+      guardarStorage();
+      refrescarBadgesMensaje(msgId);
+      actualizarBarraFijados();
+    }
+
+    function alternarMarcar(msgId) {
+      if (!msgId) return;
+      const idx = storeData.starredIds.indexOf(msgId);
+      if (idx >= 0) {
+        storeData.starredIds.splice(idx, 1);
+      } else {
+        storeData.starredIds.push(msgId);
+      }
+      guardarStorage();
+      refrescarBadgesMensaje(msgId);
+      if (onlyStarredFilter) {
+        restaurarHistorial();
+      }
+    }
+
+    async function copiarTextoMensaje(msgId) {
+      const msg = storeData.messages.find((m) => m.id === msgId);
+      if (!msg || !msg.texto) return;
+      try {
+        await navigator.clipboard.writeText(msg.texto);
+        pintarAviso("Copiado");
+      } catch (_) {
+        pintarAviso("No se pudo copiar");
+      }
+    }
+
+    function eliminarMensajeLocal(msgId) {
+      if (!msgId) return;
+      storeData.messages = storeData.messages.filter((m) => m.id !== msgId);
+      storeData.pinnedIds = storeData.pinnedIds.filter((id) => id !== msgId);
+      storeData.starredIds = storeData.starredIds.filter((id) => id !== msgId);
+      delete storeData.reactions[msgId];
+      if (activeReply && activeReply.id === msgId) {
+        establecerRespuesta(null);
+      }
+      guardarStorage();
+
+      const wrap = mensajesEl.querySelector(`[data-msg-id="${CSS.escape(msgId)}"]`);
+      if (wrap) wrap.remove();
+      actualizarBarraFijados();
+    }
+
+    function abrirMenuAcciones(msgId, anchorEl) {
+      if (!msgId || !anchorEl) return;
+      selectedMsgId = msgId;
+
+      const isPinned = storeData.pinnedIds.includes(msgId);
+      const isStarred = storeData.starredIds.includes(msgId);
+      actPinBtn.textContent = isPinned ? "📌 Desfijar" : "📌 Fijar";
+      actStarBtn.textContent = isStarred ? "⭐ Quitar" : "⭐ Marcar";
+
+      const rect = anchorEl.getBoundingClientRect();
+      actionMenuEl.classList.add("open");
+
+      const menuW = actionMenuEl.offsetWidth || 240;
+      const menuH = actionMenuEl.offsetHeight || 120;
+      const left = Math.max(10, Math.min(window.innerWidth - menuW - 10, rect.left + rect.width / 2 - menuW / 2));
+      const top = Math.max(52, Math.min(window.innerHeight - menuH - 60, rect.top - menuH - 6));
+
+      actionMenuEl.style.left = `${left}px`;
+      actionMenuEl.style.top = `${top}px`;
+    }
+
+    function construirMenuAcciones() {
+      emojiStripEl.innerHTML = "";
+      EMOJIS_REACCION.forEach((emoji) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "reaction-opt";
+        btn.textContent = emoji;
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          const msgId = selectedMsgId;
+          cerrarMenuAcciones();
+          if (msgId) await alternarReaccion(msgId, emoji);
+        });
+        emojiStripEl.appendChild(btn);
+      });
+
+      actReplyBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const msgId = selectedMsgId;
+        cerrarMenuAcciones();
+        const msg = storeData.messages.find((m) => m.id === msgId);
+        if (msg) establecerRespuesta(msg);
+      });
+
+      actPinBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const msgId = selectedMsgId;
+        cerrarMenuAcciones();
+        if (msgId) alternarFijar(msgId);
+      });
+
+      actStarBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const msgId = selectedMsgId;
+        cerrarMenuAcciones();
+        if (msgId) alternarMarcar(msgId);
+      });
+
+      actCopyBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        const msgId = selectedMsgId;
+        cerrarMenuAcciones();
+        if (msgId) await copiarTextoMensaje(msgId);
+      });
+
+      actDeleteBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const msgId = selectedMsgId;
+        cerrarMenuAcciones();
+        if (msgId) eliminarMensajeLocal(msgId);
+      });
+    }
+
+    function pintarAviso(texto) {
+      const div = document.createElement("div");
+      div.className = "sistema";
+      div.textContent = texto;
+      mensajesEl.appendChild(div);
+      mensajesEl.scrollTop = mensajesEl.scrollHeight;
+    }
+
+    function pintarMensaje(
+      { id, autor, texto, esMio, ts, entregado = true, replyTo = null },
+      registrarEnStore = true,
+      forzarAlFinal = false
+    ) {
+      if (id && mensajesEl.querySelector(`[data-msg-id="${CSS.escape(id)}"]`)) {
+        return null;
+      }
+
+      if (registrarEnStore && id) {
+        const yaExiste = storeData.messages.some((m) => m.id === id);
+        if (!yaExiste) {
+          storeData.messages.push({
+            id,
+            autor,
+            texto,
+            esMio: Boolean(esMio),
+            ts,
+            entregado: Boolean(entregado),
+            replyTo: replyTo || null
+          });
+          if (storeData.messages.length > MAX_STORED) {
+            const prot = new Set([...storeData.pinnedIds, ...storeData.starredIds]);
+            while (storeData.messages.length > MAX_STORED) {
+              const idx = storeData.messages.findIndex((m) => !prot.has(m.id));
+              if (idx === -1) break;
+              const [removed] = storeData.messages.splice(idx, 1);
+              delete storeData.reactions[removed.id];
+            }
+          }
+          guardarStorage(true);
+        }
+      }
+
+      if (onlyStarredFilter && id && !storeData.starredIds.includes(id)) {
+        return null;
+      }
+
+      const estabaAbajo = estaCercaDelFinal();
+      const wrap = document.createElement("div");
+      wrap.className = "bubble-wrap " + (esMio ? "mine" : "other");
+      if (id) wrap.dataset.msgId = id;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (id) abrirMenuAcciones(id, bubble);
+      });
+
+      if (replyTo && replyTo.texto) {
+        const qBox = document.createElement("div");
+        qBox.className = "quote-box";
+        qBox.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (replyTo.id) resaltarMensaje(replyTo.id);
+        });
+
+        const qAuthor = document.createElement("div");
+        qAuthor.className = "quote-author";
+        qAuthor.textContent = replyTo.autor || "Jugador";
+
+        const qText = document.createElement("div");
+        qText.className = "quote-text";
+        qText.textContent = replyTo.texto;
+
+        qBox.appendChild(qAuthor);
+        qBox.appendChild(qText);
+        bubble.appendChild(qBox);
+      }
+
+      const mainRow = document.createElement("div");
+      mainRow.className = "msg-main-row";
+
+      const body = document.createElement("span");
+      body.className = "msg-text";
+      body.textContent = texto;
+      mainRow.appendChild(body);
+
+      const meta = document.createElement("span");
+      meta.className = "meta-inline";
+
+      const timeSpan = document.createElement("span");
+      timeSpan.textContent = horaCorta(ts);
+      meta.appendChild(timeSpan);
+
+      if (esMio) {
+        const checkSpan = document.createElement("span");
+        checkSpan.className = "check " + (entregado ? "delivered" : "sent");
+        checkSpan.textContent = entregado ? "✓✓" : "✓";
+        meta.appendChild(checkSpan);
+        wrap._checkEl = checkSpan;
+      }
+
+      mainRow.appendChild(meta);
+      bubble.appendChild(mainRow);
+      wrap.appendChild(bubble);
+      mensajesEl.appendChild(wrap);
+
+      if (id) {
+        refrescarBadgesMensaje(id);
+        renderizarReacciones(id);
+      }
+
+      if (forzarAlFinal || estabaAbajo) {
+        mensajesEl.scrollTop = mensajesEl.scrollHeight;
+      } else if (!esMio) {
+        unreadBelowCount += 1;
+        actualizarBotonScroll();
+      }
+
+      return wrap;
+    }
+
+    function marcarDobleCheck(wrap, msgId) {
+      if (wrap && wrap._checkEl) {
+        wrap._checkEl.textContent = "✓✓";
+        wrap._checkEl.classList.remove("sent");
+        wrap._checkEl.classList.add("delivered");
+      }
+      if (msgId) {
+        const item = storeData.messages.find((m) => m.id === msgId);
+        if (item) {
+          item.entregado = true;
+          guardarStorage();
+        }
+      }
+    }
+
+    function restaurarHistorial() {
+      mensajesEl.innerHTML = "";
+      const lista = onlyStarredFilter
+        ? storeData.messages.filter((m) => storeData.starredIds.includes(m.id))
+        : storeData.messages;
+
+      if (!lista.length && onlyStarredFilter) {
+        pintarAviso("No tienes mensajes marcados con ⭐");
+      }
+
+      for (const m of lista) {
+        pintarMensaje(m, false, true);
+      }
+      actualizarBarraFijados();
+      actualizarBotonScroll();
+    }
+
+    starFilterBtn.addEventListener("click", () => {
+      cerrarMenuAcciones();
+      onlyStarredFilter = !onlyStarredFilter;
+      starFilterBtn.classList.toggle("active", onlyStarredFilter);
+      restaurarHistorial();
+    });
+
+    pinnedJumpBtn.addEventListener("click", () => {
+      const validPins = storeData.pinnedIds.filter((id) =>
+        storeData.messages.some((m) => m.id === id)
+      );
+      if (!validPins.length) return;
+      const targetId = validPins[pinnedCycleIndex % validPins.length];
+      pinnedCycleIndex = (pinnedCycleIndex + 1) % validPins.length;
+      actualizarBarraFijados();
+      resaltarMensaje(targetId);
+    });
+
+    pinnedUnpinBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const validPins = storeData.pinnedIds.filter((id) =>
+        storeData.messages.some((m) => m.id === id)
+      );
+      const targetId = validPins[pinnedCycleIndex % validPins.length];
+      if (targetId) alternarFijar(targetId);
+    });
+
+    clearChatBtn.addEventListener("click", () => {
+      cerrarMenuAcciones();
+      const prot = new Set([...storeData.pinnedIds, ...storeData.starredIds]);
+      storeData.messages = storeData.messages.filter((m) => prot.has(m.id));
+      for (const key of Object.keys(storeData.reactions)) {
+        if (!prot.has(key)) delete storeData.reactions[key];
+      }
+      guardarStorage();
+      restaurarHistorial();
+      pintarAviso(prot.size ? "Limpiado (se conservaron 📌 y ⭐)" : "Historial local limpiado");
+    });
+
+    document.addEventListener("click", () => {
+      cerrarMenuAcciones();
+    });
+
+    const typingUsers = new Map();
+
+    function refrescarEscribiendo() {
+      const ahora = Date.now();
+      for (const [cid, info] of typingUsers.entries()) {
+        if (ahora - info.ts > 2600) typingUsers.delete(cid);
+      }
+      const nombres = [...typingUsers.values()].map((v) => v.nick);
+      if (!nombres.length) {
+        typingTopBarEl.textContent = "";
+      } else if (nombres.length === 1) {
+        typingTopBarEl.textContent = `✍️ ${nombres[0]} está escribiendo...`;
+      } else {
+        typingTopBarEl.textContent = `✍️ ${nombres.slice(0, 2).join(", ")} están escribiendo...`;
+      }
+    }
+
+    setInterval(refrescarEscribiendo, 900);
+
+    async function actualizarPresencia() {
+      if (!channel || !channel.presence) return;
+      try {
+        await channel.presence.update({ nick: obtenerApodo() });
+        const miembros = await channel.presence.get();
+        const total = Math.max(1, Array.isArray(miembros) ? miembros.length : 1);
+        onlineCountEl.textContent = `${total}`;
+      } catch (_) {}
+    }
+
+    apodoEl.addEventListener("input", () => {
+      setPref(NICK_KEY, apodoEl.value.trim(), "nick");
+      actualizarPresencia();
+    });
+
+    construirMenuAcciones();
+    probarLocalStorage();
+    cargarStorage();
+    restaurarHistorial();
+    if (localStorageOk) {
+      storageStatusEl.textContent = `Local: ${storeData.messages.length} msg`;
+    }
+
+    try {
+      const client = createClient({ key: ABLY_KEY, clientId });
+
+      client.connection.on("connected", async () => {
+        estadoEl.textContent = "En línea";
+        if (channel && channel.presence) {
+          try {
+            await channel.presence.enter({ nick: obtenerApodo() });
+            await actualizarPresencia();
+          } catch (_) {}
+        }
+      });
+
+      client.connection.on("disconnected", () => {
+        estadoEl.textContent = "Reconectando...";
+      });
+
+      client.connection.on("suspended", () => {
+        estadoEl.textContent = "Sin red";
+      });
+
+      client.connection.on("failed", (stateChange) => {
+        estadoEl.textContent = "Error";
+        const motivo = stateChange?.reason?.message || "Fallo de conexión";
+        pintarAviso("Conexión fallida: " + motivo);
+      });
+
+      channel = client.channels.get(CANAL_NOMBRE);
+
+      await channel.subscribe("msg", (message) => {
+        const data = message.data || {};
+        if (!data.texto) return;
+        const esMio = data.senderId === clientId;
+        if (esMio) return;
+
+        typingUsers.delete(data.senderId);
+        refrescarEscribiendo();
+
+        pintarMensaje({
+          id: data.id,
+          autor: String(data.autor || "Jugador").slice(0, 18),
+          texto: String(data.texto).slice(0, 160),
+          esMio: false,
+          ts: data.ts || message.timestamp || Date.now(),
+          entregado: true,
+          replyTo: data.replyTo || null
+        });
+
+        sonarLlegada();
+      });
+
+      await channel.subscribe("reaction", (message) => {
+        const data = message.data || {};
+        if (!data.msgId || !data.emoji || !data.senderId) return;
+        if (data.senderId === clientId) return;
+        if (!EMOJIS_REACCION.includes(data.emoji)) return;
+
+        aplicarEventoReaccion({
+          msgId: String(data.msgId),
+          emoji: String(data.emoji),
+          senderId: String(data.senderId),
+          quitar: Boolean(data.quitar)
+        });
+      });
+
+      await channel.subscribe("typing", (message) => {
+        const data = message.data || {};
+        if (!data.senderId || data.senderId === clientId) return;
+        typingUsers.set(data.senderId, {
+          nick: String(data.autor || "Jugador").slice(0, 18),
+          ts: Date.now()
+        });
+        refrescarEscribiendo();
+      });
+
+      if (channel.presence) {
+        await channel.presence.subscribe(["enter", "update", "leave"], () => {
+          actualizarPresencia();
+        });
+      }
+    } catch (err) {
+      estadoEl.textContent = "Error";
+      pintarAviso("Error al iniciar chat: " + (err?.message || err));
+      console.error(err);
+    }
+
+    let ultimoTyping = 0;
+    textoEl.addEventListener("input", async () => {
+      if (!channel || !textoEl.value.trim()) return;
+      const ahora = Date.now();
+      if (ahora - ultimoTyping < 1300) return;
+      ultimoTyping = ahora;
+      try {
+        await channel.publish("typing", {
+          senderId: clientId,
+          autor: obtenerApodo()
+        });
+      } catch (_) {}
+    });
+
+    let ultimoEnvio = 0;
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!channel) return;
+
+      const ahora = Date.now();
+      if (ahora - ultimoEnvio < 1500) return;
+
+      const texto = textoEl.value.trim();
+      if (!texto) return;
+
+      const autor = obtenerApodo();
+      const msgId = clientId + "_" + ahora + "_" + Math.random().toString(36).slice(2, 6);
+      const replySnapshot = activeReply ? { ...activeReply } : null;
+
+      ultimoEnvio = ahora;
+      textoEl.value = "";
+      establecerRespuesta(null);
+      typingUsers.delete(clientId);
+      refrescarEscribiendo();
+
+      const burbuja = pintarMensaje(
+        {
+          id: msgId,
+          autor,
+          texto,
+          esMio: true,
+          ts: ahora,
+          entregado: false,
+          replyTo: replySnapshot
+        },
+        true,
+        true
+      );
+
+      sonarEnvio();
+
+      try {
+        await channel.publish("msg", {
+          id: msgId,
+          senderId: clientId,
+          autor,
+          texto,
+          ts: ahora,
+          replyTo: replySnapshot
+        });
+        marcarDobleCheck(burbuja, msgId);
+      } catch (err) {
+        pintarAviso("No se pudo enviar: " + (err?.message || err));
+        console.error("Error enviando mensaje:", err);
+      }
+    });
+  </script>
+</body>
+</html>
