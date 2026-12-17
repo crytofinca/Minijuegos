@@ -251,9 +251,7 @@
     filter:drop-shadow(0 1px 2px rgba(0,0,0,.15));
   }
 
-  .playing-card.revealed .pc-back{transform:rotateY(-180deg);opacity:0}
-  .playing-card.revealed .pc-front{transform:rotateY(0);opacity:1}
-  .playing-card.revealed .pc-back{display:none}
+  .playing-card.revealed .pc-back{transform:rotateY(-180deg);opacity:0;display:none}
   .playing-card.revealed .pc-front{transform:rotateY(0);opacity:1}
 
   .playing-card.rival-card .pc-back{border-color:rgba(239,68,68,.5)}
@@ -515,7 +513,7 @@
           </div>
           <div class="pile">
             <div class="discard-mini" id="discard">
-              <span id="discard-count" style="display:none;position:absolute;bottom:-5px;right:-5px;background:var(--muted);color:#140f00;font-size:8px;font-weight:900;border-radius:50%;width:16px;height:16px;display:grid;place-items:center;border:1.5px solid var(--panel)"></span>
+              <span id="discard-count" style="display:none;position:absolute;bottom:-5px;right:-5px;background:var(--muted);color:#140f00;font-size:8px;font-weight:900;border-radius:50%;width:16px;height:16px;place-items:center;border:1.5px solid var(--panel)"></span>
             </div>
             <span class="pile-lbl">Descarte</span>
           </div>
@@ -864,10 +862,8 @@ function applyBranding(){
 /* ===== ECONOMY ===== */
 function applyEconomy(){
   const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
-  const name = (state.economy?.token_name && String(state.economy.token_name).trim()) || "Tokens";
   $$(".sym").forEach(el => el.textContent = sym);
   $("#top-sym").textContent = sym;
-  // Actualizar textos que dependen del símbolo
   if (state.cartasConfig) {
     const costo = Number(state.cartasConfig.costo || 0);
     const btnJugar = $("#btn-jugar .txt");
@@ -909,7 +905,6 @@ function applyCartasConfig(){
     state.maxPlays = Number(state.cartasConfig.max_plays_per_day || 20);
   }
   actualizarPlaysUI();
-  // Actualizar texto del botón Jugar con costo y símbolo
   const sym = (state.economy?.token_symbol && String(state.economy.token_symbol).trim()) || "—";
   const costo = Number(state.cartasConfig?.costo || 0);
   const btnJugar = $("#btn-jugar .txt");
@@ -937,7 +932,6 @@ async function loadUserFromWorker(force=false){
       cache.set("economy", state.economy);
       cache.set(key, state.user);
 
-      // Opción B: contadores desde /user/me
       if (typeof data.jugadasHoy === "number") state.playsHoy = data.jugadasHoy;
       if (typeof data.max_plays_per_day === "number") state.maxPlays = data.max_plays_per_day;
 
@@ -1200,7 +1194,6 @@ async function jugar() {
   state.descartadas = 0;
   state.yaPidioEnRonda = false;
 
-  // Contadores desde la respuesta (Opción B)
   if (typeof data.jugadasHoy === "number") state.playsHoy = data.jugadasHoy;
   if (typeof data.max_plays_per_day === "number") state.maxPlays = data.max_plays_per_day;
 
@@ -1273,7 +1266,7 @@ $("#btn-aceptar-subida").onclick = (e) => withLoading(e.currentTarget, async () 
   }
   try {
     const data = await apiWorker(CFG.WORKER_CARTAS, "/minijuego/cartas31/subir", {
-      body: { rondaId: state.ronda.rondaId, monto: subida, origen: "maquina" }
+      body: { rondaId: state.ronda.rondaId, monto: subida, origen: "maquina", igualarRival: true }
     });
     setBalance(Number(data.nuevoSaldo || 0));
     state.apuestaActual = Number(data.apuestaActual || state.apuestaActual);
@@ -1350,7 +1343,7 @@ $("#btn-confirmar-subir").onclick = (e) => withLoading(e.currentTarget, async ()
   }
 });
 
-/* ===== PEDIR CARTAS ===== */
+/* ===== PEDIR CARTAS (FIX: ahora llama al worker) ===== */
 function abrirModalPedir() {
   state.pedirCantidad = 0;
   state.pedirSeleccion = [];
@@ -1405,41 +1398,51 @@ $("#btn-confirmar-pedir").onclick = (e) => withLoading(e.currentTarget, async ()
     $("#msg-pedir").className = "msg error";
     return;
   }
+
+  // Animación de descarte (visual)
   const indicesDescarte = [...state.pedirSeleccion].sort((a,b)=>b-a);
-  for(const idx of indicesDescarte){
+  for (const idx of indicesDescarte) {
     const el = document.querySelector(`#usuario-cards .playing-card[data-idx="${idx}"]`);
-    if(el) el.classList.add("discard-out");
+    if (el) el.classList.add("discard-out");
   }
   SoundLibrary.play("draw");
   await new Promise(r => setTimeout(r, 350));
 
-  const nuevas = [];
-  for (let i = 0; i < state.pedirCantidad; i++) {
-    if (state.mazo.length === 0) break;
-    nuevas.push(state.mazo.shift());
-  }
-  const nuevaMano = [...state.manoUsuario];
-  state.pedirSeleccion.forEach((idx, i) => {
-    if (nuevas[i]) nuevaMano[idx] = nuevas[i];
-  });
-  state.manoUsuario = nuevaMano;
-  state.descartadas += state.pedirCantidad;
-  state.yaPidioEnRonda = true;
-  hide($("#modal-pedir"));
-  toast(`Robaste ${nuevas.length} carta${nuevas.length>1?'s':''}`);
-  renderManoUsuario("draw-in");
-  actualizarMesa();
-  actualizarDescarte();
+  try {
+    // ✅ El worker es la fuente de verdad: mazo, mano y descarte
+    const data = await apiWorker(CFG.WORKER_CARTAS, "/minijuego/cartas31/pedir", {
+      body: {
+        rondaId: state.ronda.rondaId,
+        descartar: state.pedirSeleccion,
+      }
+    });
 
-  const suma = state.manoUsuario.reduce((s,c)=>s+Number(c.valor||0),0);
-  if(suma > 31){
-    setTimeout(() => { autoPlantarsePorPasarse(); }, 500);
-    return;
-  }
-  const btnPedir = $("#btn-pedir");
-  if(btnPedir) btnPedir.disabled = true;
+    state.manoUsuario = data.manoUsuario;
+    state.mazo = data.mazo || state.mazo;
+    state.descartadas = Number(data.descartadas || state.descartadas);
+    state.yaPidioEnRonda = true;
 
-  avanzarRonda();
+    hide($("#modal-pedir"));
+    toast(`Robaste ${state.pedirCantidad} carta${state.pedirCantidad>1?'s':''}`);
+
+    renderManoUsuario("draw-in");
+    actualizarMesa();
+    actualizarDescarte();
+
+    const suma = state.manoUsuario.reduce((s,c)=>s+Number(c.valor||0),0);
+    if (suma > 31) {
+      setTimeout(() => { autoPlantarsePorPasarse(); }, 500);
+      return;
+    }
+
+    const btnPedir = $("#btn-pedir");
+    if (btnPedir) btnPedir.disabled = true;
+
+    avanzarRonda();
+  } catch (err) {
+    $("#msg-pedir").textContent = err.message;
+    $("#msg-pedir").className = "msg error";
+  }
 });
 
 /* ===== RIVAL JUEGA (solo animación) ===== */
@@ -1492,7 +1495,7 @@ async function avanzarRonda() {
   await evaluarSubidaRival();
 }
 
-/* ===== PLANTARSE (el Worker decide el resultado) ===== */
+/* ===== PLANTARSE ===== */
 async function plantarse(auto = false) {
   const btn = $("#btn-plantar");
   if(btn) btn.disabled = true;
@@ -1500,13 +1503,11 @@ async function plantarse(auto = false) {
   $("#status-line").textContent = "Mostrando cartas…";
   SoundLibrary.play("plantar");
   try {
-    // Solo rondaId: el Worker usa su propia mano guardada y decide el resultado.
     const data = await apiWorker(CFG.WORKER_CARTAS, "/minijuego/cartas31/plantarse", {
       body: { rondaId: state.ronda.rondaId }
     });
     setBalance(Number(data.nuevoSaldo || 0));
     renderRivalRevelado(data.manoRival || []);
-    // Sincronizar mano del usuario con la que el Worker aceptó
     if (Array.isArray(data.manoUsuario)) {
       state.manoUsuario = data.manoUsuario;
       renderManoUsuario();
